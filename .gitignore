@@ -1,18 +1,22 @@
-assets/ui/
-assets/sprites/
-assets/audio/
-assets/Hollow Knight sprites 1.5.12459 (Nintendo Switch 2 edition)/
+*.class
+*.bluej
+*.ctxt
+*.jar
+*.war
+*.nar
+*.ear
+*.class
 
-!assets/i18n/
-!assets/ASSETS_README.md
-
-.gradle/
+bin/
+gen/
+out/
 build/
-*/build/
+.gradle/
+lwjgl3/bin/
+lwjgl3/build/
 
 .idea/
 *.iml
-out/
-
-.DS_Store
-Thumbs.db
+.project
+.classpath
+.settings/
