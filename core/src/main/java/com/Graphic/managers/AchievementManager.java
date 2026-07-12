@@ -17,11 +17,16 @@ public class AchievementManager {
     private static AchievementStore store;
     private static final Map<AchievementId, Achievement> achievements = new EnumMap<>(AchievementId.class);
 
+
+
     private static final Set<String> killedEnemyTypes = new HashSet<>();
-    private static final int TOTAL_ENEMY_TYPES = 0;
+    private static final int TOTAL_ENEMY_TYPES = 4;
+
 
     private static final Set<CharmId> collectedCharms = new HashSet<>();
     private static final int TOTAL_COLLECTABLE_CHARMS = 1;
+
+
 
     private static final float SPEEDRUN_TARGET_SECONDS = 20f * 60f;
 
@@ -68,6 +73,7 @@ public class AchievementManager {
         }
     }
 
+
     private static void onEnemyKilled(Object data) {
         if (data instanceof String enemyType) {
             killedEnemyTypes.add(enemyType);
@@ -76,6 +82,7 @@ public class AchievementManager {
             }
         }
     }
+
 
     private static void onCharmCollected(Object data) {
             if(data instanceof CharmId) {
@@ -94,6 +101,7 @@ public class AchievementManager {
         store.setUnlocked(id, true);
         EventBus.emit(EventBus.Event.ACHIEVEMENT_UNLOCKED, achievement);
     }
+
 
     public static Array<Achievement> getAll() {
         Array<Achievement> list = new Array<>();

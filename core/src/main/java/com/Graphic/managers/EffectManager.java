@@ -13,6 +13,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+
 public class EffectManager {
 
     private static TextureAtlas atlas;
@@ -41,14 +42,21 @@ public class EffectManager {
         atlas = new TextureAtlas(Gdx.files.internal("effects/effects.atlas"));
 
 
+
+
         register(EventBus.Event.PLAYER_DASH,         1f / 16f,  0f, -50f, true,  "Dash Effect");
         register(EventBus.Event.PLAYER_SHADOW_DASH,  1f / 16f,  0f, -50f, true,  "Dash Effect");
+
 
         register(EventBus.Event.PLAYER_ATTACK,       1f / 60f, 30f,   0f, false, "SlashEffect");
         register(EventBus.Event.PLAYER_ATTACK_ALT,   1f / 60f, 24f,   0f, false, "SlashEffectAlt");
         register(EventBus.Event.PLAYER_DOWN_SLASH,   1f / 20f,  0f, -120f, false, "DownSlashEffect");
 
+
+
         register(EventBus.Event.PLAYER_FIREBALL,     1f / 20f,  -120f,   -100f, true, "Blast");
+
+
 
         EventBus.subscribe(EventBus.Event.PLAYER_DASH,         data -> spawn(EventBus.Event.PLAYER_DASH, data));
         EventBus.subscribe(EventBus.Event.PLAYER_SHADOW_DASH,  data -> spawn(EventBus.Event.PLAYER_SHADOW_DASH, data));
@@ -58,6 +66,7 @@ public class EffectManager {
         EventBus.subscribe(EventBus.Event.PLAYER_DOWN_SLASH,   data -> spawn(EventBus.Event.PLAYER_DOWN_SLASH, data));
 
         EventBus.subscribe(EventBus.Event.PLAYER_FIREBALL,     data -> spawn(EventBus.Event.PLAYER_FIREBALL, data));
+
     }
 
     private static void register(EventBus.Event event, float frameDuration,
@@ -80,7 +89,10 @@ public class EffectManager {
     }
 
     private static void spawn(EventBus.Event event, Object data) {
+
         if (!(data instanceof EffectSpawnData spawnData)) {
+
+
             return;
         }
 
@@ -108,6 +120,7 @@ public class EffectManager {
             }
         }
     }
+
 
     public static void render(SpriteBatch batch) {
         for (ActiveEffect e : activeEffects) {

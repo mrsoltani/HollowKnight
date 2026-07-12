@@ -40,22 +40,27 @@ public class AchievementTestScreen implements Screen {
         stage = new Stage(new ScreenViewport());
         initProceduralSkin();
 
+
         Table container = new Table();
         container.setFillParent(true);
         container.center();
+
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(FontManager.getMenuSmall(), new Color(1f, 0.85f, 0.35f, 1f));
         Label titleLabel = new Label("ACHIEVEMENT INJECTOR / TESTER", titleStyle);
         container.add(titleLabel).padBottom(20f).row();
 
+
         Table buttonGrid = new Table();
         buttonGrid.defaults().pad(10f);
+
 
         Array<Achievement> realAchievements = AchievementManager.getAll();
 
         for (int i = 0; i < realAchievements.size; i++) {
             Achievement achievement = realAchievements.get(i);
             String localizedTitle = LocalizationManager.get(achievement.getTitleKey());
+
 
             Image iconPreview = new Image(achievement.getIcon());
             TextButton triggerBtn = new TextButton("Trigger: " + localizedTitle, skin);
@@ -67,8 +72,10 @@ public class AchievementTestScreen implements Screen {
                 }
             });
 
+
             buttonGrid.add(iconPreview).size(48f, 48f);
             buttonGrid.add(triggerBtn).width(320f).height(48f);
+
 
             if ((i + 1) % 2 == 0) {
                 buttonGrid.row();
@@ -77,11 +84,13 @@ public class AchievementTestScreen implements Screen {
             }
         }
 
+
         ScrollPane scrollPane = new ScrollPane(buttonGrid, skin);
         scrollPane.setFadeScrollBars(false);
 
         container.add(scrollPane).expand().fill();
         stage.addActor(container);
+
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(stage);
@@ -95,7 +104,9 @@ public class AchievementTestScreen implements Screen {
         stage.act(delta);
         achievementPopup.update(delta);
 
+
         stage.draw();
+
 
         stage.getBatch().begin();
         achievementPopup.render((SpriteBatch) stage.getBatch());
@@ -112,12 +123,14 @@ public class AchievementTestScreen implements Screen {
         skin = new Skin();
         skin.add("white-pixel", texture);
 
+
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.up = skin.newDrawable("white-pixel", new Color(0.2f, 0.22f, 0.25f, 1f));
         btnStyle.down = skin.newDrawable("white-pixel", new Color(0.35f, 0.4f, 0.45f, 1f));
         btnStyle.font = FontManager.getMenuSmall();
         btnStyle.fontColor = Color.WHITE;
         skin.add("default", btnStyle);
+
 
         ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
         scrollStyle.vScroll = skin.newDrawable("white-pixel", new Color(0.1f, 0.1f, 0.1f, 0.4f));

@@ -5,10 +5,14 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 
+
 public class CrystalCrawler extends BaseEnemy {
 
     private static final int FRAME_W = 155;
     private static final int FRAME_H = 180;
+
+
+
 
     public static float HITBOX_WIDTH   = 110f;
     public static float HITBOX_HEIGHT  = 70f;
@@ -18,10 +22,12 @@ public class CrystalCrawler extends BaseEnemy {
     private static final float WALK_SPEED     = 55f;
     private static final float CONTACT_DAMAGE = 1f;
     private static final float SENSOR_LOOKAHEAD = 6f;
-    private static final float MAX_HEALTH     = 3f;
+    private static final float MAX_HEALTH     = 40f;
 
     public CrystalCrawler(float x, float y, boolean facingRight) {
+
         super(x, y, HITBOX_WIDTH, HITBOX_HEIGHT, facingRight, MAX_HEALTH, true);
+
 
         setSpriteBox(FRAME_W, FRAME_H, SPRITE_OFFSET_X, SPRITE_OFFSET_Y);
 
@@ -41,7 +47,9 @@ public class CrystalCrawler extends BaseEnemy {
     protected void updateAI(float delta, Rectangle target, Array<Rectangle> platforms) {
         switch (state) {
             case WALK:
+
                 velocity.x = facingRight ? WALK_SPEED : -WALK_SPEED;
+
 
                 boolean wall  = isWallAhead(platforms, SENSOR_LOOKAHEAD) || isBlockedByWall();
                 boolean cliff = onGround && isCliffAhead(platforms, SENSOR_LOOKAHEAD);
@@ -52,6 +60,7 @@ public class CrystalCrawler extends BaseEnemy {
                 break;
 
             case TURN:
+
                 velocity.x = 0;
                 if (anim.isFinished(EnemyState.TURN)) {
                     faceRight(!facingRight);

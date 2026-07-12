@@ -7,15 +7,19 @@ import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+
 public class Scream {
 
     public enum Phase { ACTIVE, FINISHED }
 
+
     public static float HEIGHT        = 200f;
     public static float ANGLE_DEGREES = 60f;
 
+
     public static float FRAME_DURATION       = 1f / 15f;
     public static int   HITBOX_LIFETIME_TICKS = 3;
+
 
     private static final float BASE_DAMAGE            = 20f;
     private static final float VOID_HEART_DAMAGE_MULT = 1.5f;
@@ -59,6 +63,7 @@ public class Scream {
             if (frameIndex < frames.size - 1) {
                 frameIndex++;
             } else {
+
                 phase = Phase.FINISHED;
             }
         }
@@ -78,6 +83,7 @@ public class Scream {
         hitboxPolygon.setVertices(vertices);
     }
 
+
     public boolean isHitboxActive() { return hitboxTicksElapsed < HITBOX_LIFETIME_TICKS; }
 
     public boolean hasHit(Damageable target) { return hitTargets.contains(target, true); }
@@ -96,6 +102,7 @@ public class Scream {
         TextureRegion frame = getFrame();
         float w = frame.getRegionWidth();
         float h = frame.getRegionHeight();
+
         batch.draw(frame, position.x - w / 2f, position.y, w, h);
     }
 }

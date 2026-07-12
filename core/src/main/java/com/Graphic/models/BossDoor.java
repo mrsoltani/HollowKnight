@@ -52,8 +52,10 @@ public class BossDoor {
         batch.draw(texture, drawX, currentY, texture.getWidth(), texture.getHeight());
     }
 
+
     public boolean isClosed()  { return closed;   }
     public boolean isDropping(){ return dropping; }
+
 
     public com.badlogic.gdx.math.Rectangle getBounds() {
         return new com.badlogic.gdx.math.Rectangle(

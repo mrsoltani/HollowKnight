@@ -57,13 +57,16 @@ public class MenuAtmosphere implements Disposable {
         this.particles = new Array<>();
         this.fogClouds = new Array<>();
 
+
         this.beamTexture = new Texture(Gdx.files.internal(PATH_LIGHT_BEAM));
+
 
         Pixmap pixmap = new Pixmap(16, 16, Pixmap.Format.RGBA8888);
         pixmap.setColor(1f, 1f, 1f, 1f);
         pixmap.fillCircle(8, 8, 8);
         this.particleTexture = new Texture(pixmap);
         pixmap.dispose();
+
 
         int fogRes = 256;
         Pixmap fogPixmap = new Pixmap(fogRes, fogRes, Pixmap.Format.RGBA8888);
@@ -84,11 +87,13 @@ public class MenuAtmosphere implements Disposable {
         this.fogTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         fogPixmap.dispose();
 
+
         applyTheme(initialTheme, true);
     }
 
     public void applyTheme(Theme theme, boolean preWarm) {
         this.currentTheme = theme;
+
 
         if (currentBackground != null) {
             currentBackground.dispose();
@@ -98,11 +103,13 @@ public class MenuAtmosphere implements Disposable {
         particles.clear();
         fogClouds.clear();
 
+
         for (int i = 0; i < currentTheme.particleCount; i++) {
             VoidParticle p = spawnParticle();
             if (preWarm) p.y = MathUtils.random(0, height);
             particles.add(p);
         }
+
 
         for (int i = 0; i < 5; i++) {
             FogCloud fog = new FogCloud();
@@ -122,6 +129,7 @@ public class MenuAtmosphere implements Disposable {
     public void update(float delta) {
         beamTimer += 0.6f * delta;
 
+
         for (FogCloud fog : fogClouds) {
             fog.x += fog.speedX * delta;
             fog.waveTimer += fog.waveSpeed * delta;
@@ -130,6 +138,7 @@ public class MenuAtmosphere implements Disposable {
                 fog.y = MathUtils.random(-150f, 150f);
             }
         }
+
 
         for (int i = particles.size - 1; i >= 0; i--) {
             VoidParticle p = particles.get(i);
@@ -147,18 +156,22 @@ public class MenuAtmosphere implements Disposable {
     }
 
     public void render(SpriteBatch batch) {
+
         batch.setColor(Color.WHITE);
         batch.draw(currentBackground, 0, 0, width, height);
+
 
         float beamAlpha = 0.12f + MathUtils.sin(beamTimer) * 0.06f;
         batch.setColor(1f, 1f, 1f, beamAlpha);
         batch.draw(beamTexture, 0, 0, width, height);
+
 
         for (FogCloud fog : fogClouds) {
             float dynamicY = fog.y + (MathUtils.sin(fog.waveTimer) * fog.waveAmplitude);
             batch.setColor(currentTheme.fogColor.r, currentTheme.fogColor.g, currentTheme.fogColor.b, fog.alpha);
             batch.draw(fogTexture, fog.x, dynamicY, fog.width, fog.height);
         }
+
 
         for (VoidParticle p : particles) {
             float normalizedLife = p.currentLife / p.maxLifetime;

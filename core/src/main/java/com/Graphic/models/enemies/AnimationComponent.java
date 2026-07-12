@@ -10,14 +10,22 @@ import com.badlogic.gdx.utils.Disposable;
 import java.util.EnumMap;
 import java.util.Map;
 
+
 public class AnimationComponent implements Disposable {
+
 
     private final Map<EnemyState, Animation<TextureRegion>> animations =
         new EnumMap<>(EnemyState.class);
 
+
     private final Array<Texture> ownedTextures = new Array<>();
 
+
     private float stateTime = 0f;
+
+
+
+
 
 
     public void register(EnemyState state, String assetPath,
@@ -27,7 +35,9 @@ public class AnimationComponent implements Disposable {
         Texture sheet = new Texture(Gdx.files.internal(assetPath));
         ownedTextures.add(sheet);
 
+
         TextureRegion[][] grid = TextureRegion.split(sheet, frameWidth, frameHeight);
+
 
         int columns = grid[0].length;
         Array<TextureRegion> frames = new Array<>(columns);
@@ -40,9 +50,14 @@ public class AnimationComponent implements Disposable {
     }
 
 
+
+
+
+
     public void update(float delta) {
         stateTime += delta;
     }
+
 
     public void resetStateTime() {
         stateTime = 0f;
@@ -51,6 +66,7 @@ public class AnimationComponent implements Disposable {
     public float getStateTime() {
         return stateTime;
     }
+
 
     public boolean isFinished(EnemyState state) {
         Animation<TextureRegion> anim = animations.get(state);
@@ -61,9 +77,12 @@ public class AnimationComponent implements Disposable {
         return animations.containsKey(state);
     }
 
+
     public TextureRegion getFrame(EnemyState state, boolean facingRight) {
         Animation<TextureRegion> anim = animations.get(state);
         if (anim == null) {
+
+
             for (Animation<TextureRegion> any : animations.values()) {
                 anim = any;
                 break;
@@ -73,12 +92,17 @@ public class AnimationComponent implements Disposable {
 
         TextureRegion frame = anim.getKeyFrame(stateTime);
 
+
         boolean shouldFlip = facingRight;
         if (frame.isFlipX() != shouldFlip) {
             frame.flip(true, false);
         }
         return frame;
     }
+
+
+
+
 
 
     @Override

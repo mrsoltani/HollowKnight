@@ -91,6 +91,7 @@ public class TiledMapHelper {
         }
         return zones;
     }
+
     public Array<FallingSpikeData> getFallingSpikes() {
         Array<FallingSpikeData> result = new Array<>();
 
@@ -106,16 +107,19 @@ public class TiledMapHelper {
             return result;
         }
 
+
         Map<String, Vector2> spawnPoints = new HashMap<>();
         for (MapObject obj : spawnLayer.getObjects()) {
             String name = obj.getName();
             if (name == null || name.isEmpty()) continue;
+
 
             if (obj instanceof PointMapObject) {
                 Vector2 p = ((PointMapObject) obj).getPoint();
                 spawnPoints.put(name, new Vector2(p.x, p.y));
             }
         }
+
 
         for (MapObject obj : dangerLayer.getObjects()) {
             String type = obj.getProperties().get("type", String.class);
@@ -178,6 +182,7 @@ public class TiledMapHelper {
         MapLayer layer = tiledMap.getLayers().get("door");
         if (layer == null) return null;
 
+
         MapProperties props  = tiledMap.getProperties();
         float mapPixelHeight = props.get("height",    Integer.class)
             * props.get("tileheight", Integer.class);
@@ -187,6 +192,7 @@ public class TiledMapHelper {
         for (MapObject obj : layer.getObjects()) {
             if (!(obj instanceof PointMapObject)) continue;
             String name = obj.getName();
+
 
             float px = obj.getProperties().get("x", Float.class);
             float py = obj.getProperties().get("y", Float.class);
@@ -203,6 +209,7 @@ public class TiledMapHelper {
         public final Vector2 openPos, closedPos;
         public BossDoorData(Vector2 o, Vector2 c) { openPos = o; closedPos = c; }
     }
+
 
     public Array<EnemySpawnData> getEnemySpawns() {
         Array<EnemySpawnData> result = new Array<>();
@@ -227,6 +234,7 @@ public class TiledMapHelper {
                 Rectangle r = ((RectangleMapObject) obj).getRectangle();
                 x = r.x; y = r.y;
             } else {
+
                 Float px = obj.getProperties().get("x", Float.class);
                 Float py = obj.getProperties().get("y", Float.class);
                 if (px == null || py == null) continue;
@@ -236,6 +244,30 @@ public class TiledMapHelper {
             result.add(new EnemySpawnData(type, x, y));
         }
         return result;
+    }
+    public Array<Rectangle> getCameraZones() {
+        Array<Rectangle> zones = new Array<>();
+        MapLayer layer = tiledMap.getLayers().get("camera");
+        if (layer == null) return zones;
+
+        for (MapObject object : layer.getObjects()) {
+            if (object instanceof RectangleMapObject) {
+                zones.add(new Rectangle(((RectangleMapObject) object).getRectangle()));
+            }
+        }
+        return zones;
+    }
+
+    public Rectangle getBossTrigger() {
+        MapLayer layer = tiledMap.getLayers().get("boss");
+        if (layer == null) return null;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject) {
+                return new Rectangle(((RectangleMapObject) obj).getRectangle());
+            }
+        }
+        return null;
     }
 
     public static class EnemySpawnData {

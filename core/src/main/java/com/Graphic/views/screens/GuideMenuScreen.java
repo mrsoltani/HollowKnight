@@ -11,6 +11,7 @@ import static com.Graphic.utils.Constants.V_HEIGHT;
 
 public class GuideMenuScreen extends BaseMenuScreen {
 
+
     private static final float CENTER_MENU_SPACING = 120f;
 
     private String[] items() {
@@ -37,6 +38,7 @@ public class GuideMenuScreen extends BaseMenuScreen {
             return BACK_Y;
         }
 
+
         float menuCenterY = V_HEIGHT / 2f + 30f;
         return menuCenterY - (index * CENTER_MENU_SPACING);
     }
@@ -55,6 +57,7 @@ public class GuideMenuScreen extends BaseMenuScreen {
     protected void renderItems() {
         String[] items = items();
         for (int i = 0; i < items.length; i++) {
+
             FontManager.getMenu().setColor(
                 i == selectedIndex
                     ? new Color(1f, 1f, 1f, 1f)
@@ -62,6 +65,7 @@ public class GuideMenuScreen extends BaseMenuScreen {
             );
             drawCentered(items[i], getItemY(i), FontManager.getMenu());
         }
+
 
         FontManager.getMenu().setColor(1f, 1f, 1f, 1f);
     }

@@ -7,15 +7,19 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+
 public class Fireball {
 
     public enum Phase { TRAVELING, VANISHING, FINISHED }
 
+
     public static float HITBOX_WIDTH  = 30f;
     public static float HITBOX_HEIGHT = 70f;
 
-    public static float SPEED          = 100f;
+
+    public static float SPEED          = 3500f;
     public static float FRAME_DURATION = 1f / 14f;
+
 
     private static final float BASE_DAMAGE            = 15f;
     private static final float VOID_HEART_DAMAGE_MULT = 1.5f;
@@ -55,6 +59,8 @@ public class Fireball {
         if (phase == Phase.TRAVELING) {
             position.x += (facingRight ? SPEED : -SPEED) * delta;
 
+
+
             if (frameIndex < frames.size - 1) {
                 frameTimer += delta;
                 while (frameTimer >= FRAME_DURATION && frameIndex < frames.size - 1) {
@@ -81,11 +87,13 @@ public class Fireball {
         TextureRegion frame = getFrame();
         float imgHalfWidth = frame.getRegionWidth() / 2f;
 
+
         float frontEdgeX = facingRight ? position.x + imgHalfWidth : position.x - imgHalfWidth;
         float x = facingRight ? frontEdgeX : frontEdgeX - HITBOX_WIDTH;
 
         hitbox.set(x, position.y - HITBOX_HEIGHT / 2f, HITBOX_WIDTH, HITBOX_HEIGHT);
     }
+
 
     public void hitWall() {
         if (phase == Phase.TRAVELING) {
@@ -94,6 +102,7 @@ public class Fireball {
             frameTimer = 0f;
         }
     }
+
 
     public boolean hasHit(Damageable target) { return hitTargets.contains(target, true); }
 

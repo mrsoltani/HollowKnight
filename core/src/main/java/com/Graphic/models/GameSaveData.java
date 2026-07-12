@@ -14,9 +14,11 @@ public class GameSaveData {
 
     public GameArea lastArea;
 
+
     public CharmId equippedCharm1;
     public CharmId equippedCharm2;
     public CharmId equippedCharm3;
+
 
     public GameSaveData(int slotId) {
         this.slotId = slotId;
@@ -32,6 +34,7 @@ public class GameSaveData {
         this.equippedCharm2 = CharmId.NONE;
         this.equippedCharm3 = CharmId.NONE;
     }
+
 
     public GameSaveData(int slotId, float timePlayed, int enemiesKilled, int deaths,
                         boolean charmAcquired, boolean wallBroken, boolean gameBeaten, String areaString,

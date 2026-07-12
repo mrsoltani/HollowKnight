@@ -1,5 +1,6 @@
 package com.Graphic.models;
 
+
 public enum PlayerState {
     IDLE,
     RUN,

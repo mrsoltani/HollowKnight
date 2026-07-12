@@ -1,5 +1,6 @@
 package com.Graphic.models.enemies;
 
+
 public enum EnemyState {
     IDLE,
     WALK,

@@ -96,18 +96,22 @@ public class VideoSettingsScreen extends BaseMenuScreen {
         String[] items = items();
         FontManager.getMenu().setColor(1f, 1f, 1f, 1f);
 
+
         FontManager.getMenu().draw(batch, items[0], LEFT_COL_X, getItemY(0));
         brightnessSlider.setSize(SLIDER_WIDTH, brightnessSlider.getPrefHeight());
         layout.setText(FontManager.getMenu(), "A");
         brightnessSlider.setPosition(RIGHT_VALUE_X,
             (getItemY(0) - layout.height / 2f) - brightnessSlider.getHeight() / 2f);
+
         FontManager.getMenu().draw(batch, items[1], LEFT_COL_X, getItemY(1));
         String currentThemeLabel = themeLabel(MenuAtmosphere.getInstance().getCurrentTheme());
         layout.setText(FontManager.getMenu(), currentThemeLabel);
         FontManager.getMenu().draw(batch, currentThemeLabel,
             RIGHT_COL_END_X - layout.width, getItemY(1));
 
+
         drawCentered(items[2], getItemY(2), FontManager.getMenu());
+
 
         drawCentered(items[3], getItemY(3), FontManager.getMenu());
     }
@@ -116,10 +120,12 @@ public class VideoSettingsScreen extends BaseMenuScreen {
 
     @Override
     protected void handleExtraInput(float delta) {
+
         if (selectedIndex == 1) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.LEFT)) cycleTheme(-1);
             if (Gdx.input.isKeyJustPressed(Input.Keys.RIGHT)) cycleTheme(+1);
         }
+
 
         if (selectedIndex == 0) {
             float mod = 2 * delta;

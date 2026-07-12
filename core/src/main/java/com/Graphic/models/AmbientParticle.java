@@ -28,6 +28,7 @@ public class AmbientParticle {
         this.maxLifetime = MathUtils.random(2.0f, 4.5f);
         this.currentLifetime = 0f;
 
+
         this.randomAlpha = MathUtils.random(0.3f, 1.0f);
     }
 
@@ -37,6 +38,7 @@ public class AmbientParticle {
         x += velocityX * delta;
         y += velocityY * delta;
 
+
         float lifeRatio = currentLifetime / maxLifetime;
         currentScale = baseScale * (1f - lifeRatio);
 
@@ -45,6 +47,7 @@ public class AmbientParticle {
 
     public void draw(SpriteBatch batch, TextureRegion texture) {
         if (currentScale <= 0f) return;
+
 
         batch.setColor(1f, 1f, 1f, randomAlpha);
 

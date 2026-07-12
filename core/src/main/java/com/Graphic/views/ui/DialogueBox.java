@@ -17,6 +17,7 @@ public class DialogueBox {
 
     public enum State { HIDDEN, TYPING, WAITING, DONE }
 
+
     private static final float BOX_X          = 0f;
     private static final float BOX_Y          = 40f;
     private static final float BOX_W          = V_WIDTH;
@@ -26,8 +27,10 @@ public class DialogueBox {
     private static final float ORNAMENT_SCALE = 0.8f;
     private static final float CHARS_PER_SEC  = 45f;
 
+
     private final Texture background;
     private final Texture ornament;
+
 
     private State    state        = State.HIDDEN;
     private String[] lines;
@@ -41,12 +44,14 @@ public class DialogueBox {
     public DialogueBox(Texture ornament) {
         this.ornament = ornament;
 
+
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pm.setColor(0.02f, 0.02f, 0.06f, 0.96f);
         pm.fill();
         background = new Texture(pm);
         pm.dispose();
     }
+
 
 
     public void show(String[] dialogueLines) {
@@ -83,10 +88,12 @@ public class DialogueBox {
             || Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
 
             if (state == State.TYPING) {
+
                 charProgress = currentLine().length();
                 state        = State.WAITING;
                 return true;
             }
+
 
             lineIndex++;
             if (lineIndex >= lines.length) {
@@ -111,8 +118,11 @@ public class DialogueBox {
         float oh = ornament.getHeight() * ORNAMENT_SCALE;
         float ox = (V_WIDTH - ow) / 2f;
 
+
         batch.setColor(1f, 1f, 1f, 1f);
         batch.draw(background, BOX_X, BOX_Y, BOX_W, BOX_H);
+
+
 
         batch.draw(
             ornament,
@@ -127,6 +137,7 @@ public class DialogueBox {
             false, true
         );
 
+
         batch.draw(
             ornament,
             ox,
@@ -139,6 +150,7 @@ public class DialogueBox {
             ornament.getWidth(), ornament.getHeight(),
             false, false
         );
+
 
         if (lines != null && lineIndex < lines.length) {
             String full    = currentLine();
@@ -161,6 +173,7 @@ public class DialogueBox {
             );
         }
 
+
         if (state == State.WAITING && blinkVisible) {
             String prompt = LocalizationManager.get("npc.dialogue.continue");
             layout.setText(FontManager.getBody(), prompt);
@@ -174,6 +187,7 @@ public class DialogueBox {
             FontManager.getBody().setColor(Color.WHITE);
         }
     }
+
 
 
     public boolean isDone()    { return state == State.DONE;   }

@@ -72,5 +72,6 @@ public class PauseScreen extends BaseMenuScreen {
 
     @Override
     protected void handleExtraInput(float delta){
+
     }
 }

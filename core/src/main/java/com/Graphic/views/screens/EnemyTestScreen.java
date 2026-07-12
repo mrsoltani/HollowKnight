@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+
 public class EnemyTestScreen implements Screen {
 
     private static final float WORLD_WIDTH  = 1280f;
@@ -38,8 +39,12 @@ public class EnemyTestScreen implements Screen {
     private MockPlayer player;
     private boolean showDebug = true;
 
+
     private float contactCooldown = 0f;
     private static final float CONTACT_INTERVAL = 0.5f;
+
+
+
 
 
     @Override
@@ -55,10 +60,15 @@ public class EnemyTestScreen implements Screen {
         buildScene();
     }
 
+
     private void buildScene() {
         disposeEnemies();
         enemies.clear();
         platforms.clear();
+
+
+
+
 
         float t = 40f;
         platforms.add(new Rectangle(0, 0, WORLD_WIDTH, 60));
@@ -66,13 +76,25 @@ public class EnemyTestScreen implements Screen {
         platforms.add(new Rectangle(0, 0, t, WORLD_HEIGHT));
         platforms.add(new Rectangle(WORLD_WIDTH - t, 0, t, WORLD_HEIGHT));
 
+
+
+
         enemies.add(new Mosquito(760, 420, false));
+
+
+
+
+
+
 
 
         player = new MockPlayer(500, 60, 40, 72);
 
         contactCooldown = 0f;
     }
+
+
+
 
 
     @Override
@@ -83,6 +105,7 @@ public class EnemyTestScreen implements Screen {
     }
 
     private void handleInput(float delta) {
+
         float dx = 0, dy = 0;
         if (Gdx.input.isKeyPressed(Keys.A) || Gdx.input.isKeyPressed(Keys.LEFT))  dx -= 1;
         if (Gdx.input.isKeyPressed(Keys.D) || Gdx.input.isKeyPressed(Keys.RIGHT)) dx += 1;
@@ -91,12 +114,14 @@ public class EnemyTestScreen implements Screen {
         player.bounds.x += dx * PLAYER_SPEED * delta;
         player.bounds.y += dy * PLAYER_SPEED * delta;
 
+
         if (Gdx.input.isKeyJustPressed(Keys.K)) killNearest(true);
         if (Gdx.input.isKeyJustPressed(Keys.L)) killNearest(false);
 
         if (Gdx.input.isKeyJustPressed(Keys.H)) showDebug = !showDebug;
         if (Gdx.input.isKeyJustPressed(Keys.R)) buildScene();
     }
+
 
     private void killNearest(boolean inAir) {
         BaseEnemy nearest = null;
@@ -109,17 +134,25 @@ public class EnemyTestScreen implements Screen {
         if (nearest == null) return;
 
         if (inAir) {
+
             nearest.getHitbox().y += 140f;
         }
         nearest.kill();
     }
 
     private void update(float delta) {
+
         if (player.hitFlash > 0f) player.hitFlash -= delta;
+
 
         for (BaseEnemy e : enemies) {
             e.update(delta, player.bounds, platforms);
         }
+
+
+
+
+
 
 
         contactCooldown -= delta;
@@ -144,23 +177,29 @@ public class EnemyTestScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         shapes.setProjectionMatrix(camera.combined);
 
+
         batch.begin();
         for (BaseEnemy e : enemies) e.render(batch);
         batch.end();
 
+
         if (showDebug) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
+
 
             shapes.setColor(Color.GRAY);
             for (Rectangle p : platforms) shapes.rect(p.x, p.y, p.width, p.height);
 
+
             for (BaseEnemy e : enemies) e.renderDebug(shapes);
+
 
             shapes.setColor(player.hitFlash > 0f ? Color.RED : Color.GREEN);
             shapes.rect(player.bounds.x, player.bounds.y, player.bounds.width, player.bounds.height);
 
             shapes.end();
         }
+
 
         batch.begin();
         font.setColor(Color.WHITE);
@@ -178,6 +217,9 @@ public class EnemyTestScreen implements Screen {
         }
         batch.end();
     }
+
+
+
 
 
     @Override
@@ -203,6 +245,10 @@ public class EnemyTestScreen implements Screen {
     }
 
 
+
+
+
+
     private static final class MockPlayer implements Damageable {
         final Rectangle bounds;
         float health = 10f;
@@ -221,6 +267,7 @@ public class EnemyTestScreen implements Screen {
         public void takeDamage(float amount, boolean fromRight) {
             health -= amount;
             hitFlash = 0.15f;
+
             bounds.x += fromRight ? -18f : 18f;
             if (health < 0) health = 0;
         }

@@ -14,9 +14,11 @@ public class SaveManager {
 
     private static String dbUrl;
 
+
     public static GameSaveData currentSave;
 
     public static void init() {
+
         File saveDir = Gdx.files.local("saves").file();
         if (!saveDir.exists()) saveDir.mkdirs();
         System.out.println("Absolute Save Path: " + Gdx.files.local("saves/savedata.db").file().getAbsolutePath());
@@ -51,13 +53,16 @@ public class SaveManager {
         migrateAddColumnIfMissing("equipped_charm_3");
     }
 
+
     private static void migrateAddColumnIfMissing(String columnName) {
         try (Connection conn = DriverManager.getConnection(dbUrl);
              Statement stmt = conn.createStatement()) {
             stmt.execute("ALTER TABLE saves ADD COLUMN " + columnName + " TEXT;");
         } catch (Exception e) {
+
         }
     }
+
 
     public static GameSaveData loadSlot(int slotId) {
         String sql = "SELECT * FROM saves WHERE slot_id = ?";
@@ -87,8 +92,10 @@ public class SaveManager {
             Gdx.app.error("SaveManager", "Error loading save slot " + slotId, e);
         }
 
+
         return new GameSaveData(slotId);
     }
+
 
     public static void saveCurrentGame() {
         if (currentSave == null) return;
@@ -129,6 +136,7 @@ public class SaveManager {
             Gdx.app.error("SaveManager", "Error saving game.", e);
         }
     }
+
 
     public static void deleteAndResetDatabase() {
         try {

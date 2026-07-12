@@ -37,29 +37,36 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
     private OrthographicCamera camera;
     private Viewport viewport;
 
+
     private static final float DISPLAY_SIZE = 120f;
     private static final float TOP_MARGIN   = 30f;
     private static final float LEFT_MARGIN  = 30f;
     private float orbX, orbY;
 
+
     private final float maskCenterX = 0.5f;
     private final float maskCenterY = 0.4f;
     private final float maskRadius  = 0.42f;
+
 
     private static final float EMPTY_PAN_Y = -0.7f;
     private static final float FULL_PAN_Y  = 0.3f;
     private float panY = EMPTY_PAN_Y;
     private static final float PAN_EASE_SPEED = 3f;
 
+
     private static final int MAX_LEVEL = 4;
     private int currentLevel = 0;
+
 
     private enum AnimState { IDLE, GROWING, SHRINKING }
     private AnimState animState = AnimState.IDLE;
 
+
     private Texture faceReferenceTexture;
     private static final float FULL_SOUL_IMG_SIZE = 112f;
     private static final int HALF_MARK_LEVEL = MAX_LEVEL / 2;
+
 
     private static final float CONTAINER_IMG_WIDTH  = 367f;
     private static final float CONTAINER_IMG_HEIGHT = 239f;
@@ -67,6 +74,7 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
     private static final float CONTAINER_CIRCLE_CENTER_Y_FROM_BOTTOM_PX = 61.47f;
     private static final float CONTAINER_CIRCLE_RADIUS_PX               = 86f;
     private float containerX, containerY, containerW, containerH;
+
 
     private static final float FACE_OFFSET_X = -8f;
     private static final float FACE_OFFSET_Y = 28f;
@@ -177,6 +185,7 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
     }
 
 
+
     private void riseLevel() {
         if (currentLevel >= MAX_LEVEL) return;
         currentLevel++;
@@ -204,11 +213,14 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
         stateTime += delta;
         animStateTime += delta;
 
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP))   riseLevel();
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) drainLevel();
 
+
         float targetPanY = targetPanYForLevel(currentLevel);
         panY = MathUtils.lerp(panY, targetPanY, Math.min(1f, PAN_EASE_SPEED * delta));
+
 
         Animation<TextureRegion> growAnim = animations.get("grow");
         Animation<TextureRegion> shrinkAnim = animations.get("shrink");
@@ -231,8 +243,10 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
 
         batch.begin();
 
+
         batch.setShader(null);
         batch.draw(containerTexture, containerX, containerY, containerW, containerH);
+
 
         batch.setShader(circleMaskShader);
         circleMaskShader.setUniformf("u_uvMin", frame.getU(), frame.getV());
@@ -241,6 +255,7 @@ public class AtlasAnimationPreviewScreen extends ScreenAdapter {
         circleMaskShader.setUniformf("u_radius", maskRadius);
         circleMaskShader.setUniformf("u_panOffset", 0f, panY);
         batch.draw(frame, orbX, orbY, DISPLAY_SIZE, DISPLAY_SIZE);
+
 
         if (currentLevel >= HALF_MARK_LEVEL) {
             batch.setShader(null);

@@ -21,6 +21,7 @@ import static com.Graphic.utils.Constants.V_WIDTH;
 
 public class GuideAbilitiesScreen implements Screen {
 
+
     private static final float TITLE_Y       = V_HEIGHT * 0.92f;
     private static final float IMAGE_Y       = V_HEIGHT * 0.82f;
     private static final float ABILITY_TITLE_Y = V_HEIGHT * 0.38f;
@@ -29,6 +30,7 @@ public class GuideAbilitiesScreen implements Screen {
     private static final float DOT_Y         = V_HEIGHT * 0.08f;
     private static final float DOT_SPACING   = 32f;
     private static final float DOT_RADIUS    = 7f;
+
 
     private static final String[] IMAGE_PATHS = {
         "ui/abilities/Focus_prompt_temp.png",
@@ -54,10 +56,12 @@ public class GuideAbilitiesScreen implements Screen {
         "abilities.scream.desc"
     };
 
+
     private int   currentSlide   = 0;
     private float slideOffset    = 0f;
     private float slideTarget    = 0f;
     private int   direction      = 1;
+
 
     private SpriteBatch        batch;
     private FitViewport        viewport;
@@ -65,7 +69,11 @@ public class GuideAbilitiesScreen implements Screen {
     private Texture[]          images;
     private final GlyphLayout  layout = new GlyphLayout();
 
+
     private float inputCooldown = 0f;
+
+
+
 
 
     @Override
@@ -109,6 +117,9 @@ public class GuideAbilitiesScreen implements Screen {
     }
 
 
+
+
+
     private void handleInput(float delta) {
         inputCooldown -= delta;
 
@@ -135,13 +146,20 @@ public class GuideAbilitiesScreen implements Screen {
     }
 
 
+
+
+
     private void updateSlide(float delta) {
         if (Math.abs(slideOffset) < 1f) {
             slideOffset = 0f;
             return;
         }
+
         slideOffset += (0f - slideOffset) * Math.min(1f, 14f * delta);
     }
+
+
+
 
 
     private void renderTitle() {
@@ -161,13 +179,16 @@ public class GuideAbilitiesScreen implements Screen {
         float   imgX = (V_WIDTH - imgW) / 2f + xOffset;
         float   imgY = IMAGE_Y - imgH;
 
+
         batch.draw(img, imgX, imgY, imgW, imgH);
+
 
         String titleText = LocalizationManager.get(TITLE_KEYS[index]);
         FontManager.getMenu().setColor(Color.WHITE);
         layout.setText(FontManager.getMenu(), titleText);
         FontManager.getMenu().draw(batch, titleText,
             (V_WIDTH - layout.width) / 2f + xOffset, ABILITY_TITLE_Y);
+
 
         String descText = LocalizationManager.get(DESC_KEYS[index]);
         FontManager.getBody().setColor(new Color(0.8f, 0.8f, 0.85f, 1f));
@@ -180,6 +201,7 @@ public class GuideAbilitiesScreen implements Screen {
             Align.center,
             true
         );
+
 
         FontManager.getBody().setColor(new Color(1f, 1f, 1f, 0.5f));
         if (index > 0) {
@@ -203,9 +225,11 @@ public class GuideAbilitiesScreen implements Screen {
             float cx = startX + i * DOT_SPACING;
 
             if (i == currentSlide) {
+
                 FontManager.getBody().setColor(Color.WHITE);
                 FontManager.getBody().draw(batch, "●", cx - 6f, DOT_Y + 10f);
             } else {
+
                 FontManager.getBody().setColor(new Color(1f, 1f, 1f, 0.35f));
                 FontManager.getBody().draw(batch, "○", cx - 6f, DOT_Y + 10f);
             }
@@ -215,9 +239,15 @@ public class GuideAbilitiesScreen implements Screen {
     }
 
 
+
+
+
     private void goBack() {
         AbilitiesScreenController.back();
     }
+
+
+
 
 
     @Override

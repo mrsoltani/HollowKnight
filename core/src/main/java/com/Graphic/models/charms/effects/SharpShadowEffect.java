@@ -3,6 +3,7 @@ package com.Graphic.models.charms.effects;
 import com.Graphic.models.PlayerStats;
 import com.Graphic.models.charms.CharmEffect;
 
+
 public class SharpShadowEffect implements CharmEffect {
     private java.util.function.Consumer<Object> dashHitListener;
 

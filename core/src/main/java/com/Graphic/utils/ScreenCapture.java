@@ -25,10 +25,12 @@ public final class ScreenCapture {
         captured = false;
     }
 
+
     public static FrameBuffer beginCapture() {
         fbo.begin();
         return fbo;
     }
+
 
     public static void endCapture() {
         fbo.end();

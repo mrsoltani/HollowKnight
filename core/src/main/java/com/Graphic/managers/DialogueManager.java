@@ -10,10 +10,12 @@ public class DialogueManager {
     private static I18NBundle bundle;
     private static final Random random = new Random();
 
+
     private static final Set<String> finishedInitial = new HashSet<>();
 
     public static void load() {
         reload();
+
         LocalizationManager.addListener(DialogueManager::reload);
     }
 
@@ -27,6 +29,7 @@ public class DialogueManager {
     }
 
 
+
     public static String[] getInitialLines(String npcId) {
         int count = Integer.parseInt(bundle.get(npcId + ".initial.count"));
         String[] lines = new String[count];
@@ -37,11 +40,13 @@ public class DialogueManager {
     }
 
 
+
     public static String getRandomPrecept(String npcId) {
         int count = Integer.parseInt(bundle.get(npcId + ".precept.count"));
         int pick  = random.nextInt(count) + 1;
         return bundle.get(npcId + ".precept." + pick);
     }
+
 
 
     public static boolean hasFinishedInitial(String npcId) {
@@ -51,6 +56,7 @@ public class DialogueManager {
     public static void markInitialDone(String npcId) {
         finishedInitial.add(npcId);
     }
+
 
     public static Set<String> getFinishedInitials() {
         return Collections.unmodifiableSet(finishedInitial);

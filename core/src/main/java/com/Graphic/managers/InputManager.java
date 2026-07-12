@@ -12,6 +12,7 @@ public class InputManager {
     public static void init() {
         prefs = Gdx.app.getPreferences(PREFS_NAME);
 
+
         for (GameAction action : GameAction.values()) {
             if (!prefs.contains(action.name())) {
                 prefs.putInteger(action.name(), action.getDefaultKeyCode());
@@ -21,19 +22,25 @@ public class InputManager {
     }
 
 
+
+
     public static int getKeyCode(GameAction action) {
         return prefs.getInteger(action.name());
     }
+
 
     public static String getKeyName(GameAction action) {
         return Input.Keys.toString(prefs.getInteger(action.name()));
     }
 
 
+
+
     public static void updateKeybinding(GameAction action, int newKeyCode) {
         prefs.putInteger(action.name(), newKeyCode);
         prefs.flush();
     }
+
 
     public static void resetToDefaults() {
         for (GameAction action : GameAction.values()) {

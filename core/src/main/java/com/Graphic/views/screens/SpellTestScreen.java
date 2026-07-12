@@ -17,6 +17,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+
 public class SpellTestScreen implements Screen {
 
     private static final float WORLD_WIDTH  = 960f;
@@ -41,6 +42,8 @@ public class SpellTestScreen implements Screen {
 
     private float casterX = 300f;
     private final float casterY = 120f;
+
+
 
     private final Rectangle wall = new Rectangle(820f, 0f, 20f, WORLD_HEIGHT);
 
@@ -93,10 +96,12 @@ public class SpellTestScreen implements Screen {
         if (Gdx.input.isKeyPressed(Keys.LEFT))  casterX -= 150f * delta;
         if (Gdx.input.isKeyPressed(Keys.RIGHT)) casterX += 150f * delta;
 
+
         if (Gdx.input.isKeyJustPressed(Keys.Q)) Fireball.HITBOX_WIDTH  = Math.max(2f, Fireball.HITBOX_WIDTH - STEP_SMALL);
         if (Gdx.input.isKeyJustPressed(Keys.E)) Fireball.HITBOX_WIDTH  += STEP_SMALL;
         if (Gdx.input.isKeyJustPressed(Keys.Z)) Fireball.HITBOX_HEIGHT = Math.max(2f, Fireball.HITBOX_HEIGHT - STEP_SMALL);
         if (Gdx.input.isKeyJustPressed(Keys.X)) Fireball.HITBOX_HEIGHT += STEP_SMALL;
+
 
         if (Gdx.input.isKeyJustPressed(Keys.R)) Scream.HEIGHT = Math.max(4f, Scream.HEIGHT - STEP_SMALL * 4f);
         if (Gdx.input.isKeyJustPressed(Keys.T)) Scream.HEIGHT += STEP_SMALL * 4f;
@@ -131,10 +136,12 @@ public class SpellTestScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         shapes.setProjectionMatrix(camera.combined);
 
+
         batch.begin();
         for (Fireball fb : fireballs) fb.render(batch);
         for (Scream sc : screams) sc.render(batch);
         batch.end();
+
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(Color.DARK_GRAY);
@@ -156,6 +163,7 @@ public class SpellTestScreen implements Screen {
             }
             shapes.end();
         }
+
 
         batch.begin();
         font.setColor(Color.WHITE);

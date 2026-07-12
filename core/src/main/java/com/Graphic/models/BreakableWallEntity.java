@@ -34,6 +34,7 @@ public class BreakableWallEntity {
         }
     }
 
+
     public boolean onHit() {
         if (broken) return false;
         hitCount++;
@@ -41,9 +42,11 @@ public class BreakableWallEntity {
 
         if (hitCount >= MAX_HITS) {
             broken = true;
+
             AudioManager.playSFX("wall_break_death");
             return true;
         }
+
 
         String randomHitSFX = MathUtils.randomBoolean() ? "wall_break_hit_1" : "wall_break_hit_2";
         AudioManager.playPitchedSFX(0.9f, 1.1f, randomHitSFX);

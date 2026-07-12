@@ -103,7 +103,9 @@ public class InventoryScreen extends ScreenAdapter {
         List<Charm> equippedCharms = getEquippedCharms();
         int currentUsedNotches = CharmManager.getUsedNotches();
 
+
         Table leftTable = new Table();
+
 
         Table equippedTable = new Table();
         for (int i = 0; i < equippedCharms.size(); i++) {
@@ -114,6 +116,7 @@ public class InventoryScreen extends ScreenAdapter {
             equippedTable.add(cellStack).size(CELL_SIZE, CELL_SIZE);
         }
         leftTable.add(equippedTable).colspan(4).minHeight(CELL_SIZE).row();
+
 
         Table notchTable = new Table();
         Texture usedNotchTex = new Texture(Gdx.files.internal("ui/inventory/UsedNotch.png"));
@@ -130,6 +133,7 @@ public class InventoryScreen extends ScreenAdapter {
 
         Texture splitterTex = new Texture(Gdx.files.internal("ui/inventory/Splitter.png"));
         leftTable.add(new Image(splitterTex)).colspan(4).padBottom(10).row();
+
 
         for (int i = 0; i < 8; i++) {
             Charm charm = allCharms.get(i);
@@ -151,7 +155,9 @@ public class InventoryScreen extends ScreenAdapter {
             }
         }
 
+
         Table rightTable = buildDetailTable();
+
 
         mainTable.add(leftTable).top();
         mainTable.add(rightTable).top().left().padLeft(90).padTop(0);
@@ -162,6 +168,8 @@ public class InventoryScreen extends ScreenAdapter {
         rightTable.top();
 
         Charm selectedCharm = getSelectedCharm();
+
+
 
         Table iconNameRow = new Table();
 
@@ -178,10 +186,16 @@ public class InventoryScreen extends ScreenAdapter {
             iconNameRow.add(iconContainer).size(CELL_SIZE, CELL_SIZE).padRight(15);
             iconNameRow.add(nameLabel).width(DETAIL_TEXT_WIDTH).left();
         }
+
+
         rightTable.add(iconNameRow).top().left().minHeight(CELL_SIZE).row();
+
+
 
         rightTable.add().minHeight(unusedNotchHeightPlaceholder()).padTop(10).padBottom(5).row();
         rightTable.add().minHeight(1f).padBottom(10).row();
+
+
 
         if (selectedCharm != null) {
             String descStr = LocalizationManager.get("charm.desc." + selectedCharm.id.name());
@@ -195,6 +209,7 @@ public class InventoryScreen extends ScreenAdapter {
 
         return rightTable;
     }
+
 
     private float unusedNotchHeightPlaceholder() {
         return 32f;

@@ -16,6 +16,7 @@ import static com.Graphic.utils.Constants.V_WIDTH;
 
 public class KeyboardSettingsScreen extends BaseMenuScreen {
 
+
     private static final float KEYCAP_SIZE   = 56f;
     private static final float KEYCAP_RADIUS = 8f;
     private static final float ARROW_HALF    = 11f;
@@ -26,6 +27,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
     private static final float COL2_KEY_X    = 1265f;
     private static final float GRID_START_Y  = 700f;
     private static final float GRID_SPACING  = 75f;
+
 
     private static final Color COLOR_SELECTED  = new Color(1f,    1f,    1f,    1f);
     private static final Color COLOR_REBINDING = new Color(1f, 0.85f, 0.22f,    1f);
@@ -84,6 +86,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
         isRebinding   = false;
     }
 
+
     @Override
     public void render(float delta) {
         if (delta > 0.1f) delta = 0.1f;
@@ -94,11 +97,13 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         camera.update();
 
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         renderBackground();
         renderHeader();
         batch.end();
+
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glLineWidth(2f);
@@ -107,9 +112,11 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
         shapeRenderer.end();
         Gdx.gl.glLineWidth(1f);
 
+
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         for (int i = 0; i < actions.length; i++) renderArrowContent(i);
         shapeRenderer.end();
+
 
         batch.begin();
         renderItems();
@@ -158,6 +165,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
         }
     }
 
+
     @Override
     protected void handleInput(float delta) {
         if (isRebinding) {
@@ -174,6 +182,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
             }
             return;
         }
+
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
             if      (selectedIndex >= 0 && selectedIndex <= 2) selectedIndex++;
@@ -199,6 +208,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
             || Gdx.input.isKeyJustPressed(Input.Keys.Z))   selectCurrent();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) goBack();
 
+
         float mx = getMouseX();
         float my = getMouseY();
         for (int i = 0; i < totalSelectables; i++) {
@@ -223,6 +233,7 @@ public class KeyboardSettingsScreen extends BaseMenuScreen {
     protected void goBack() {
         SettingsMenuController.returnToSettings();
     }
+
 
     private void renderKeycapOutline(int index) {
         boolean left = (index < 4) || (index == 8);

@@ -17,6 +17,7 @@ public class LocalizationManager {
     private static I18NBundle  bundle;
     private static Language    current = Language.EN;
 
+
     private static final List<Runnable> listeners = new ArrayList<>();
 
     public static void load() {

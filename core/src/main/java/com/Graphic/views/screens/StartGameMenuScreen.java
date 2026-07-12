@@ -17,17 +17,20 @@ import static com.Graphic.utils.Constants.V_HEIGHT;
 
 public class StartGameMenuScreen extends BaseMenuScreen {
 
+
     private static final float HIGHER_TITLE_OFFSET   = 150f;
     private static final float NUMBER_COLUMN_PADDING = -90f;
     private static final float SLOT_SPACING          = 210f;
     private static final float STARTING_Y            = V_HEIGHT - 340f;
     private static final float BACK_BUTTON_Y         = 80f;
 
+
     private Texture texCrossroads;
     private Texture texCrystalPeak;
     private Texture texEmpty;
 
     private final GameSaveData[] saveSlots = new GameSaveData[4];
+
 
     private float slotDrawWidth  = 600f;
     private float slotDrawHeight = 120f;
@@ -37,6 +40,7 @@ public class StartGameMenuScreen extends BaseMenuScreen {
         texCrossroads  = new Texture(Gdx.files.internal("ui/start game/crossroads.png"));
         texCrystalPeak = new Texture(Gdx.files.internal("ui/start game/crystalpeak.png"));
         texEmpty       = new Texture(Gdx.files.internal("ui/start game/empty.png"));
+
 
         slotDrawWidth  = 1200f;
         slotDrawHeight = 180f;
@@ -80,6 +84,7 @@ public class StartGameMenuScreen extends BaseMenuScreen {
         layout.setText(FontManager.getTitle(), t);
         FontManager.getTitle().setColor(1f, 1f, 1f, 1f);
 
+
         float raisedY = TITLE_Y + HIGHER_TITLE_OFFSET;
 
         FontManager.getTitle().draw(batch, t,
@@ -98,24 +103,30 @@ public class StartGameMenuScreen extends BaseMenuScreen {
         BitmapFont titleFont = FontManager.getTitle();
         BitmapFont menuFont  = FontManager.getMenu();
 
+
         for (int i = 0; i < 4; i++) {
             GameSaveData slotData = saveSlots[i];
             float yPos = getItemY(i);
+
 
             Texture slotBg = texEmpty;
             if (slotData.lastArea == GameArea.CROSSROADS) slotBg = texCrossroads;
             else if (slotData.lastArea == GameArea.CRYSTAL_PEAK) slotBg = texCrystalPeak;
 
+
             Color tint = (i == selectedIndex) ? Color.WHITE : new Color(0.6f, 0.6f, 0.6f, 0.9f);
             batch.setColor(tint);
 
+
             batch.draw(slotBg, startX, yPos - (slotDrawHeight / 2f), slotDrawWidth, slotDrawHeight);
             batch.setColor(Color.WHITE);
+
 
             titleFont.setColor(tint);
             String numberStr = String.valueOf(i + 1);
             layout.setText(titleFont, numberStr);
             titleFont.draw(batch, numberStr, startX - NUMBER_COLUMN_PADDING - layout.width, yPos + (layout.height / 2f));
+
 
             if (slotData.lastArea != GameArea.NONE) {
                 int totalSeconds = (int) slotData.timePlayed;
@@ -126,12 +137,14 @@ public class StartGameMenuScreen extends BaseMenuScreen {
                 menuFont.setColor(tint);
                 layout.setText(menuFont, timeStr);
 
+
                 float timeX = (startX + slotDrawWidth) - layout.width - 70f;
                 float timeY = (yPos - (slotDrawHeight / 2f)) + layout.height + 20f;
 
                 menuFont.draw(batch, timeStr, timeX, timeY);
             }
         }
+
 
         int backIndex = 4;
         menuFont.setColor(backIndex == selectedIndex ? Color.WHITE : new Color(0.35f, 0.35f, 0.4f, 0.75f));
@@ -144,6 +157,7 @@ public class StartGameMenuScreen extends BaseMenuScreen {
         if (selectedIndex == 4) {
             goBack();
         } else {
+
             SaveManager.currentSave = saveSlots[selectedIndex];
 
             if (SaveManager.currentSave.lastArea == GameArea.NONE) {

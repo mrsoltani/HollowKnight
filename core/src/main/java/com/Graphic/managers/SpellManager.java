@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
+
 public class SpellManager {
 
     private final TextureAtlas ballAtlas;
@@ -32,6 +33,7 @@ public class SpellManager {
     public void spawnScream(float x, float y, boolean voidHeartActive) {
         screams.add(new Scream(screamAtlas, x, y, voidHeartActive));
     }
+
 
     public void update(float delta, Array<SolidBlock> solidBlocks, Array<? extends Damageable> targets) {
         updateFireballs(delta, solidBlocks, targets);

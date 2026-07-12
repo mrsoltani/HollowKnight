@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 public class EventBus {
 
     public enum Event {
+
         MENU_NAVIGATE,
         MENU_SELECT,
         MUSIC_CHANGED,
@@ -17,6 +18,7 @@ public class EventBus {
         GAME_COMPLETED,
         ACHIEVEMENT_UNLOCKED,
         CHARM_COLLECTED,
+
         PLAYER_WALK,
         PLAYER_RUN,
         PLAYER_STOP_WALK,
@@ -39,8 +41,10 @@ public class EventBus {
         PLAYER_HIT_WALL,
         PLAYER_SOUL_GAIN,
 
+
         ENEMY_HIT,
         ENEMY_KILLED,
+
 
         BOSS_FK_JUMP,
         BOSS_FK_LAND,
@@ -56,9 +60,25 @@ public class EventBus {
         ENTER_CROSSROADS,
         ENTER_CRYSTAL_PEAK,
         ENTER_BOSS,
+        ENTER_END,
 
         BREAKABLE_WALL_HIT,
         BREAKABLE_WALL_BROKEN,
+
+
+        FALSE_KNIGHT_ATTACK_WINDUP,
+        FALSE_KNIGHT_JUMP_TAKEOFF,
+        FALSE_KNIGHT_JUMP_LAND,
+        FALSE_KNIGHT_SLAM_IMPACT,
+        FALSE_KNIGHT_STUN_ENTER,
+        FALSE_KNIGHT_STUN_RECOVER,
+        FALSE_KNIGHT_DEATH,
+        FALSE_KNIGHT_HIT,
+        FALSE_KNIGHT_HIT_PHASE2,
+        FALSE_KNIGHT_RAGE,
+        FALSE_KNIGHT_CEILING_BREAK,
+        FALSE_KNIGHT_LAND_FIRST,
+        FALSE_KNIGHT_CHARGE_SWING
     }
 
     private static final Map<Event, List<Consumer<Object>>> listeners = new HashMap<>();

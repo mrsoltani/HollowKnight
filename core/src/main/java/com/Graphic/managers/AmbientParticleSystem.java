@@ -21,11 +21,13 @@ public class AmbientParticleSystem {
         this.particles = new Array<>(false, maxParticles);
     }
 
+
     public void populateRegion(float mapWidth, float mapHeight) {
         particles.clear();
         for (int i = 0; i < maxParticles; i++) {
             AmbientParticle p = new AmbientParticle();
             p.init(0, mapWidth, 0, mapHeight, minScale, maxScale);
+
             float artificialAge = com.badlogic.gdx.math.MathUtils.random(0f, 2f);
             p.update(artificialAge);
             if (!p.isDead()) {
@@ -35,6 +37,7 @@ public class AmbientParticleSystem {
     }
 
     public void update(float delta, float mapWidth, float mapHeight) {
+
         for (int i = particles.size - 1; i >= 0; i--) {
             AmbientParticle p = particles.get(i);
             p.update(delta);
@@ -42,6 +45,7 @@ public class AmbientParticleSystem {
                 particles.removeIndex(i);
             }
         }
+
 
         while (particles.size < maxParticles) {
             AmbientParticle p = new AmbientParticle();
@@ -54,6 +58,7 @@ public class AmbientParticleSystem {
         for (AmbientParticle p : particles) {
             p.draw(batch, particleTexture);
         }
+
         batch.setColor(1f, 1f, 1f, 1f);
     }
 }

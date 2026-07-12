@@ -24,5 +24,6 @@ public class Achievement {
     public Texture getIcon()                { return icon; }
     public boolean isUnlocked()             { return unlocked; }
 
+
     public void setUnlocked(boolean unlocked) { this.unlocked = unlocked; }
 }

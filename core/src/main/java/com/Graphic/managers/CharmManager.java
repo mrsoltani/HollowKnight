@@ -72,6 +72,7 @@ public class CharmManager {
     }
 
 
+
     public static boolean equip(CharmId id) {
         Charm charm = find(id);
         if (charm == null || !charm.unlocked || charm.equipped) return false;
@@ -106,8 +107,11 @@ public class CharmManager {
     }
 
 
+
+
     public static void loadCharms(GameSaveData save) {
         if (save == null) return;
+
 
         charms.get(7).unlocked=save.charmAcquired;
 
@@ -136,6 +140,7 @@ public class CharmManager {
         charm.effect.onEquip();
     }
 
+
     public static void writeEquippedCharms(GameSaveData save) {
         if (save == null) return;
 
@@ -150,6 +155,8 @@ public class CharmManager {
     }
 
 
+
+
     private static void recomputeStats() {
         stats.reset();
         for (Charm c : charms) {
@@ -158,6 +165,7 @@ public class CharmManager {
             }
         }
     }
+
 
 
     public static PlayerStats getStats()    { return stats; }

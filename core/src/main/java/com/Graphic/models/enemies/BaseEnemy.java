@@ -11,38 +11,62 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+
 public abstract class BaseEnemy implements EnemyAI, Damageable {
+
 
     protected static final float GRAVITY          = -1400f;
     protected static final float MAX_FALL_SPEED   = -1200f;
     protected static final float CORPSE_FALL_NUDGE = 0f;
+
+
 
     protected final Rectangle bounds;
     protected final Vector2 velocity = new Vector2();
     protected boolean facingRight;
     protected boolean onGround = false;
 
+
     protected float health;
     protected EnemyState state;
 
+
     protected boolean affectedByGravityWhileAlive;
 
+
     protected final AnimationComponent anim = new AnimationComponent();
+
+
+
+
+
 
     protected float frameWidth;
     protected float frameHeight;
     protected float spriteOffsetX;
     protected float spriteOffsetY;
 
+
     private boolean fullyDead = false;
+
+
 
     private static final float HIT_INVULN = 0.28f;
     private float hitInvulnTimer = 0f;
+
+
+
 
     private static final float KNOCKBACK_X    = 1000f;
     private static final float KNOCKBACK_Y    = 160f;
     private static final float KNOCKBACK_TIME = 0.16f;
     private float knockbackTimer = 0f;
+
+
+
+
+    private static final float DEATH_KNOCKBACK_X = 1600f;
+    private static final float DEATH_KNOCKBACK_Y = 500f;
 
     protected BaseEnemy(float x, float y, float width, float height,
                         boolean facingRight, float health,
@@ -53,11 +77,15 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         this.affectedByGravityWhileAlive = affectedByGravityWhileAlive;
         this.state = EnemyState.IDLE;
 
+
+
+
         this.frameWidth = width;
         this.frameHeight = height;
         this.spriteOffsetX = 0f;
         this.spriteOffsetY = 0f;
     }
+
 
     protected void setSpriteBox(float w, float h, float offsetX, float offsetY) {
         this.frameWidth = w;
@@ -67,15 +95,22 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
     }
 
 
+
+
+
     @Override
     public final void update(float delta, Rectangle target, Array<Rectangle> platforms) {
         anim.update(delta);
         if (hitInvulnTimer > 0f) hitInvulnTimer -= delta;
 
         if (isDying()) {
+
+
             updateDeath(delta, platforms);
             return;
         }
+
+
 
         if (knockbackTimer > 0f) {
             knockbackTimer -= delta;
@@ -85,37 +120,57 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
             return;
         }
 
+
         updateAI(delta, target, platforms);
+
 
         if (affectedByGravityWhileAlive) {
             applyGravity(delta);
         }
         moveAndCollide(delta, platforms);
 
+
         dispatchContactDamage(target);
     }
 
 
+
+
+
+
     protected abstract void updateAI(float delta, Rectangle target, Array<Rectangle> platforms);
 
+
     protected abstract float getContactDamage();
+
 
     protected abstract String enemyTypeName();
 
 
+
+
+
+
     public void kill() {
+        kill(facingRight);
+    }
+
+
+    public void kill(boolean fromRight) {
         if (isDying()) return;
         health = 0;
-        velocity.x = 0;
+
+        velocity.x = fromRight ? -DEATH_KNOCKBACK_X : DEATH_KNOCKBACK_X;
+        velocity.y = DEATH_KNOCKBACK_Y;
+        onGround = false;
+
+
 
         EventBus.emit(EventBus.Event.ENEMY_KILLED, enemyTypeName());
 
-        if (onGround) {
-            changeState(EnemyState.DEAD_LAND);
-        } else {
-            changeState(EnemyState.DEAD_AIR);
-        }
+        changeState(EnemyState.DEAD_AIR);
     }
+
 
     @Override
     public void takeDamage(float amount, boolean fromRight) {
@@ -124,14 +179,15 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         health -= amount;
         hitInvulnTimer = HIT_INVULN;
 
-        EventBus.emit(EventBus.Event.ENEMY_HIT,
-            new EffectSpawnData(bounds.x + bounds.width / 2f,
-                                bounds.y + bounds.height / 2f, !fromRight));
+
+
+        EventBus.emit(EventBus.Event.ENEMY_HIT,enemyTypeName());
 
         if (health <= 0) {
-            kill();
+            kill(fromRight);
             return;
         }
+
 
         knockbackTimer = KNOCKBACK_TIME;
         velocity.x = fromRight ? -KNOCKBACK_X : KNOCKBACK_X;
@@ -139,15 +195,24 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         onGround = false;
     }
 
+
     private void updateDeath(float delta, Array<Rectangle> platforms) {
         if (state == EnemyState.DEAD_AIR) {
+
+
             applyGravity(delta);
             moveAndCollide(delta, platforms);
+
 
             if (onGround) {
                 changeState(EnemyState.DEAD_LAND);
             }
         } else if (state == EnemyState.DEAD_LAND) {
+
+
+
+
+
             velocity.set(0, 0);
             if (anim.isFinished(EnemyState.DEAD_LAND)) {
                 fullyDead = true;
@@ -164,9 +229,13 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         return fullyDead;
     }
 
+
     public boolean isAlive() {
         return !isDying();
     }
+
+
+
 
 
     protected void applyGravity(float delta) {
@@ -174,12 +243,14 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         if (velocity.y < MAX_FALL_SPEED) velocity.y = MAX_FALL_SPEED;
     }
 
+
     private boolean hitWallThisFrame = false;
     private boolean hitSolidThisFrame = false;
 
     protected void moveAndCollide(float delta, Array<Rectangle> platforms) {
         hitWallThisFrame = false;
         hitSolidThisFrame = false;
+
 
         bounds.x += velocity.x * delta;
         for (Rectangle p : platforms) {
@@ -194,6 +265,7 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
                 hitSolidThisFrame = true;
             }
         }
+
 
         onGround = false;
         bounds.y += velocity.y * delta;
@@ -212,17 +284,21 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         }
     }
 
+
     protected boolean isBlockedByWall() {
         return hitWallThisFrame;
     }
+
 
     protected boolean isBlockedBySolid() {
         return hitSolidThisFrame;
     }
 
+
     protected boolean isCliffAhead(Array<Rectangle> platforms, float lookAhead) {
+
         float footX = facingRight ? bounds.x + bounds.width + lookAhead
-                                  : bounds.x - lookAhead;
+            : bounds.x - lookAhead;
         float footY = bounds.y - 2f;
 
         for (Rectangle p : platforms) {
@@ -233,9 +309,10 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         return true;
     }
 
+
     protected boolean isWallAhead(Array<Rectangle> platforms, float lookAhead) {
         float probeX = facingRight ? bounds.x + bounds.width
-                                   : bounds.x - lookAhead;
+            : bounds.x - lookAhead;
         Rectangle probe = new Rectangle(probeX, bounds.y + 2f, lookAhead, bounds.height - 4f);
         for (Rectangle p : platforms) {
             if (probe.overlaps(p)) return true;
@@ -244,15 +321,30 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
     }
 
 
+
+
+
+
     protected void dispatchContactDamage(Rectangle target) {
         if (target == null) return;
         if (bounds.overlaps(target)) {
+
+
+
+
+
             onContact(target);
         }
     }
 
+
     protected void onContact(Rectangle target) {
+
     }
+
+
+
+
 
 
     protected void changeState(EnemyState newState) {
@@ -266,15 +358,21 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
     }
 
 
+
+
+
+
     @Override
     public void render(SpriteBatch batch) {
         TextureRegion frame = anim.getFrame(state, facingRight);
         if (frame == null) return;
 
+
         float drawX = bounds.x + bounds.width / 2f - frameWidth / 2f + spriteOffsetX;
         float drawY = bounds.y + spriteOffsetY;
         batch.draw(frame, drawX, drawY, frameWidth, frameHeight);
     }
+
 
     @Override
     public void renderDebug(ShapeRenderer shapes) {
@@ -283,10 +381,14 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
     }
 
 
+
+
+
     @Override
     public Rectangle getHitbox() {
         return bounds;
     }
+
 
     @Override
     public Rectangle getBounds() {

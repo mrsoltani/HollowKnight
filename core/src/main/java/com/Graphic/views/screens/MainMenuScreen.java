@@ -54,6 +54,7 @@ public class MainMenuScreen extends BaseMenuScreen {
         EventBus.emit(EventBus.Event.ENTER_MENU);
     }
 
+
     @Override
     protected void renderHeader() {
         float logoW = logo.getWidth();
@@ -77,6 +78,7 @@ public class MainMenuScreen extends BaseMenuScreen {
 
     @Override
     protected void handleExtraInput(float delta) {
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1))
             com.Graphic.views.atmosphere.MenuAtmosphere.getInstance()
                 .applyTheme(com.Graphic.views.atmosphere.Theme.VOID, false);
@@ -99,7 +101,7 @@ public class MainMenuScreen extends BaseMenuScreen {
         }
     }
 
-    @Override protected void goBack() {   }
+    @Override protected void goBack() {  }
 
     @Override
     protected void onDispose() {

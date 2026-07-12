@@ -27,6 +27,7 @@ public class FallingSpikeEntity {
         this.texture     = texture;
         this.triggerZone = data.triggerZone;
 
+
         this.bounds = new Rectangle(
             data.spawnX,
             data.spawnY,
@@ -36,6 +37,10 @@ public class FallingSpikeEntity {
     }
 
 
+
+
+
+
     public boolean update(float delta, Rectangle playerBounds,
                           Array<SolidBlock> solidBlocks) {
         switch (state) {
@@ -43,6 +48,7 @@ public class FallingSpikeEntity {
                 if (playerBounds.overlaps(triggerZone)) {
                     state    = State.FALLING;
                     velocity = 0f;
+
                     AudioManager.playSFX("stalactite_break");
                 }
                 break;
@@ -51,13 +57,16 @@ public class FallingSpikeEntity {
                 velocity = Math.min(velocity + FALL_ACCELERATION * delta, MAX_FALL_SPEED);
                 bounds.y -= velocity * delta;
 
+
                 for (SolidBlock b : solidBlocks) {
                     if (b.isDeadly) continue;
                     if (!bounds.overlaps(b.bounds)) continue;
 
+
                     bounds.y = b.bounds.y + b.bounds.height;
                     velocity = 0f;
                     state    = State.LANDED;
+
 
                     AudioManager.playSFX("stalactite_death");
                     AudioManager.playSFX("stalactite_impact");
@@ -76,13 +85,20 @@ public class FallingSpikeEntity {
     }
 
 
+
+
+
     public void render(SpriteBatch batch) {
         if (state == State.IDLE) {
+
             batch.draw(texture, bounds.x, bounds.y, bounds.width, bounds.height);
         } else {
             batch.draw(texture, bounds.x, bounds.y, bounds.width, bounds.height);
         }
     }
+
+
+
 
 
     public boolean isDangerous() { return state == State.FALLING; }
@@ -92,8 +108,10 @@ public class FallingSpikeEntity {
     public Rectangle getTriggerZone() { return triggerZone; }
 
     public float getDamageImpulseX(Rectangle playerBounds) {
+
         float spikeCenter = bounds.x + bounds.width / 2f;
         float playerCenter = playerBounds.x + playerBounds.width / 2f;
         return playerCenter < spikeCenter ? -DAMAGE_IMPULSE_X : DAMAGE_IMPULSE_X;
     }
 }
+

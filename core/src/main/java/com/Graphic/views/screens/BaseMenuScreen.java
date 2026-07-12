@@ -27,6 +27,9 @@ import static com.Graphic.utils.Constants.SettingsMenu.TITLE_Y;
 public abstract class BaseMenuScreen implements Screen {
 
     protected SpriteBatch        batch;
+
+
+
     protected ExtendViewport     viewport;
     protected OrthographicCamera camera;
     protected Texture            titleBottom;
@@ -38,13 +41,20 @@ public abstract class BaseMenuScreen implements Screen {
     protected int     selectedIndex   = 0;
     protected float   currentPointerY = 0f;
 
+
+
+
+
+
     private boolean escGuardActive = false;
+
 
     private static final float BLUR_RADIUS = 1.4f;
     private static final float DARKNESS    = 0.35f;
 
     private ShaderProgram blurShader;
     private boolean       blurShaderOk;
+
 
     protected abstract String getTitle();
     protected abstract int    getItemCount();
@@ -54,6 +64,7 @@ public abstract class BaseMenuScreen implements Screen {
     protected abstract void   renderItems();
     protected abstract void   selectCurrent();
     protected abstract void   goBack();
+
 
     protected void onShow()                       {}
     protected void onDispose()                    {}
@@ -71,6 +82,11 @@ public abstract class BaseMenuScreen implements Screen {
         float dh = titleBottom.getHeight();
         batch.draw(titleBottom, (viewport.getWorldWidth() - dw) / 2f, TITLE_Y - dh - 90f);
     }
+
+
+
+
+
 
     protected void renderBackground() {
         boolean inGame = Main.getInstance().isInGame();
@@ -106,6 +122,7 @@ public abstract class BaseMenuScreen implements Screen {
         }
     }
 
+
     @Override
     public void show() {
         batch         = new SpriteBatch();
@@ -116,6 +133,7 @@ public abstract class BaseMenuScreen implements Screen {
         titleBottom   = new Texture(Gdx.files.internal(PATH_TITLE_BOTTOM));
         pointer       = new Texture(Gdx.files.internal(PATH_POINTER));
         pointerRegion = new TextureRegion(pointer);
+
 
         Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pm.setColor(0f, 0f, 0f, 0.82f);
@@ -145,6 +163,13 @@ public abstract class BaseMenuScreen implements Screen {
         if (delta > 0.1f) delta = 0.1f;
 
         handleInput(delta);
+
+
+
+
+
+
+
 
         if (Main.getInstance().getScreen() != this) {
             return;
@@ -196,6 +221,7 @@ public abstract class BaseMenuScreen implements Screen {
             goBack();
         }
 
+
         float mx = getMouseX(), my = getMouseY();
         for (int i = 0; i < total; i++) {
             float y = getItemY(i);
@@ -224,6 +250,7 @@ public abstract class BaseMenuScreen implements Screen {
         if (blurShader  != null) blurShader.dispose();
         onDispose();
     }
+
 
     protected void drawPointers(float startX, float endX, float y) {
         float pw = pointer.getWidth()  * 0.4f;

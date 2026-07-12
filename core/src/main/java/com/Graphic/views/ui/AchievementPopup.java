@@ -16,6 +16,7 @@ public class AchievementPopup {
     private static final float SLIDE_DURATION   = 0.4f;
     private static final float ICON_SIZE        = 64f;
 
+
     private static final float MARGIN_LEFT      = 30f;
     private static final float MARGIN_BOTTOM    = 30f;
 
@@ -38,12 +39,15 @@ public class AchievementPopup {
         }
         if (current != null) {
             timer += delta;
+
             if (timer >= DELAY_DURATION + DISPLAY_DURATION) current = null;
         }
     }
 
     public void render(SpriteBatch batch) {
+
         if (current == null || timer < DELAY_DURATION) return;
+
 
         float activeTimer = timer - DELAY_DURATION;
         float fadeOutStart = DISPLAY_DURATION - SLIDE_DURATION;
@@ -51,6 +55,7 @@ public class AchievementPopup {
         float alpha = activeTimer < SLIDE_DURATION
             ? activeTimer / SLIDE_DURATION
             : (activeTimer > fadeOutStart ? 1f - (activeTimer - fadeOutStart) / SLIDE_DURATION : 1f);
+
 
         float x = MARGIN_LEFT;
         float y = MARGIN_BOTTOM;
@@ -61,6 +66,7 @@ public class AchievementPopup {
         FontManager.getMenuSmall().setColor(TITLE_COLOR.r, TITLE_COLOR.g, TITLE_COLOR.b, alpha);
         String title = LocalizationManager.get(current.getTitleKey());
         FontManager.getMenuSmall().draw(batch, title, x + ICON_SIZE + 16f, y + ICON_SIZE * 0.6f);
+
 
         batch.setColor(1f, 1f, 1f, 1f);
         FontManager.getMenuSmall().setColor(1f, 1f, 1f, 1f);

@@ -27,17 +27,20 @@ public class ZoteNPC {
     private float stateTime = 0f;
     private boolean faceRight = false;
 
+
     private Animation<TextureRegion> idleAnim;
     private Animation<TextureRegion> talkAnim;
     private Animation<TextureRegion> attackAnim;
     private Animation<TextureRegion> fallAnim;
     private Animation<TextureRegion> getUpAnim;
 
+
     private float stateTimer = 0f;
     private float soundCadenceTimer = 0f;
     private static final float ATTACK_DURATION = 3.5f;
     private static final float FALL_DURATION   = 1.5f;
     private static final float GET_UP_DURATION = 1.2f;
+
 
     private String[] currentInitialLines;
     private int dialogueIndex = 0;
@@ -88,6 +91,7 @@ public class ZoteNPC {
                 stateTimer += delta;
                 soundCadenceTimer += delta;
 
+
                 if (soundCadenceTimer >= 0.28f) {
                     soundCadenceTimer = 0f;
                     AudioManager.playChannelSFX("zote_run", 0.96f, 1.04f, 0.8f, "zote_run_loop");
@@ -97,6 +101,7 @@ public class ZoteNPC {
                     velocity.x = (player.getBounds().x > bounds.x) ? 140f : -140f;
                 }
                 faceRight = velocity.x > 0;
+
 
                 if (bounds.overlaps(player.getBounds())) {
                     AudioManager.playSFX("zote_impact_tonk", 0.9f);
@@ -122,6 +127,7 @@ public class ZoteNPC {
                         hasGroundAhead = true;
                     }
                 }
+
 
                 if (wallHit || !hasGroundAhead) {
                     AudioManager.playSFX("zote_impact_tonk", 0.7f);
@@ -214,6 +220,7 @@ public class ZoteNPC {
         this.stateTimer = 0f;
         this.soundCadenceTimer = 0f;
 
+
         if (newState != ZoteState.ATTACKING) {
             AudioManager.stopChannel("zote_run");
         }
@@ -237,6 +244,7 @@ public class ZoteNPC {
     }
 
     private void playRandomGrunt() {
+
         int gruntIndex = MathUtils.random(1, 5);
         AudioManager.playSFX("zote_grunt_" + gruntIndex, 1.0f);
     }

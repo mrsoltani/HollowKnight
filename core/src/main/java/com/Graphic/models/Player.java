@@ -42,6 +42,7 @@ public class Player {
     private static final float KNOCKBACK_X    = 300f;
     private static final float KNOCKBACK_Y    = 180f;
 
+
     private static final float WALL_SLIDE_SPEED      = -150f;
     private static final float WALL_JUMP_VELOCITY_Y  = 900f;
     private static final float WALL_JUMP_VELOCITY_X  = 400f;
@@ -59,6 +60,7 @@ public class Player {
     private float focusTimer          = 0f;
     private static final float FOCUS_DURATION = 1.0f;
 
+
     private float spellTapTimer       = 0f;
     private static final float SPELL_TAP_THRESHOLD = 0.15f;
 
@@ -69,6 +71,7 @@ public class Player {
     private static final float HITBOX_WIDTH_RATIO  = 0.6f;
     private static final float HITBOX_HEIGHT_RATIO = 0.85f;
 
+
     private static final float WALL_JUMP_LOCK   = 0.18f;
     private static final float WALL_RECLING_COOLDOWN = 0.25f;
     private float wallJumpLockTimer     = 0f;
@@ -77,6 +80,7 @@ public class Player {
 
     private float recoilLockTimer = 0f;
     private static final float RECOIL_DURATION = 0.1f;
+
 
     private static final float WALL_JUMP_GRACE_TIME = 0.15f;
     private float wallJumpGraceTimer = 0f;
@@ -94,15 +98,21 @@ public class Player {
     private boolean doubleJumpAvailable = true;
     private boolean inputEnabled        = true;
 
+
     private boolean wallClingActive;
     private boolean wallOnRight;
+
 
     private Array<SolidBlock> transientBlocksRef;
     private Rectangle breakableWallBounds;
     boolean hitWall=false;
 
     private float deathTimer = 0f;
+
     private static final float DEATH_DELAY = 1.5f;
+
+
+
 
     private boolean fireballCastTriggered = false;
     private boolean screamCastTriggered   = false;
@@ -159,6 +169,7 @@ public class Player {
         add(atlas, PlayerState.FOCUS_GET,   "Focus Get",   1f / 15f,        Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.FOCUS_END,   "Focus End",   1f / 15f,        Animation.PlayMode.NORMAL);
 
+
         add(atlas, PlayerState.FIREBALL_CAST, "Fireball Cast", FPS_SPELL, Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.SCREAM_CAST,   "Scream",        FPS_SPELL, Animation.PlayMode.NORMAL);
     }
@@ -168,6 +179,8 @@ public class Player {
         if (frames.size == 0) return;
         animations.put(s, new Animation<>(frameDuration, frames, mode));
     }
+
+
 
 
     public void update(float delta, Array<SolidBlock> solidBlocks, Rectangle wallBound, Array<BaseEnemy> enemies) {
@@ -190,6 +203,7 @@ public class Player {
         applyGravity(delta);
         moveAndCollide(delta, solidBlocks);
 
+
         checkPogo(enemies);
 
         updateState(delta);
@@ -205,14 +219,17 @@ public class Player {
 
         Rectangle downBox = getDownwardAttackBox();
 
+
         if (enemies != null) {
             for (BaseEnemy enemy : enemies) {
+
                 if (!enemy.isDead() && downBox.overlaps(enemy.getBounds())) {
                     triggerPogoBounce();
                     return;
                 }
             }
         }
+
 
         if (transientBlocksRef != null) {
             for (SolidBlock b : transientBlocksRef) {
@@ -325,6 +342,7 @@ public class Player {
         }
     }
     private void handleInput() {
+
         if (!inputEnabled
             || state == PlayerState.DEAD
             || state == PlayerState.IDLE_HURT
@@ -345,7 +363,9 @@ public class Player {
         boolean upHeld               = Gdx.input.isKeyPressed(InputManager.getKeyCode(GameAction.UP));
         boolean jumpJustPressed      = Gdx.input.isKeyJustPressed(InputManager.getKeyCode(GameAction.JUMP));
 
+
         if (focusJustPressed) {
+
             if (upHeld && soul >= SOUL_HEAL_COST) {
                 soul -= SOUL_HEAL_COST;
                 velocity.x = 0;
@@ -382,6 +402,7 @@ public class Player {
                 setState(PlayerState.FOCUS_END);
                 focusTimer = 0f;
             } else if (spellTapTimer > 0f && spellTapTimer < SPELL_TAP_THRESHOLD) {
+
                 if (soul >= SOUL_HEAL_COST) {
                     soul -= SOUL_HEAL_COST;
                     setState(PlayerState.FIREBALL_CAST);
@@ -390,6 +411,7 @@ public class Player {
             }
             spellTapTimer = 0f;
         }
+
 
         if (wallJumpLockTimer <= 0 && recoilLockTimer <= 0) {
             if (rightHeld) {
@@ -485,6 +507,8 @@ public class Player {
     }
 
     private void applyGravity(float delta) {
+
+
         if (state == PlayerState.DEAD
             || state == PlayerState.DASH
             || state == PlayerState.SHADOW_DASH
@@ -523,6 +547,7 @@ public class Player {
                 onGround = true;
                 doubleJumpAvailable = true;
 
+
                 lastSafePosition.set(bounds.x, bounds.y);
 
                 if (wasFalling) {
@@ -536,6 +561,7 @@ public class Player {
             }
             velocity.y = 0;
         }
+
 
         if (state != PlayerState.DEAD) {
             for (SolidBlock b : solidBlocks) {
@@ -593,6 +619,7 @@ public class Player {
 
             case FIREBALL_CAST:
             case SCREAM_CAST:
+
                 velocity.set(0, 0);
 
                 if (isFinished()) {
@@ -808,6 +835,8 @@ public class Player {
             case ATTACK_ALT:    EventBus.emit(EventBus.Event.PLAYER_ATTACK_ALT,   payload); break;
             case DOWN_SLASH:    EventBus.emit(EventBus.Event.PLAYER_DOWN_SLASH,   payload); break;
 
+
+
             case FIREBALL_CAST:
                 fireballCastTriggered = true;
                 EventBus.emit(EventBus.Event.PLAYER_FIREBALL, payload);
@@ -852,6 +881,7 @@ public class Player {
         return false;
     }
 
+
     public boolean consumeFireballCastTrigger() {
         if (fireballCastTriggered) {
             fireballCastTriggered = false;
@@ -859,6 +889,7 @@ public class Player {
         }
         return false;
     }
+
 
     public boolean consumeScreamCastTrigger() {
         if (screamCastTriggered) {

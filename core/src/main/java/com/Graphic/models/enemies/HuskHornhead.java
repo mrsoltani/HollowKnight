@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
+
 public class HuskHornhead extends BaseEnemy {
 
     private static final int FRAME_W = 239;
@@ -14,17 +15,19 @@ public class HuskHornhead extends BaseEnemy {
     private static final float WALK_SPEED       = 70f;
     private static final float LUNGE_SPEED      = 420f;
     private static final float CONTACT_DAMAGE   = 2f;
-    private static final float MAX_HEALTH       = 5f;
+    private static final float MAX_HEALTH       = 50f;
     private static final float SENSOR_LOOKAHEAD = 6f;
 
     private static final float WALK_DURATION      = 2.5f;
     private static final float REST_DURATION      = 1.5f;
     private static final float ANTICIPATE_TIME    = 0.35f;
 
+
     private static final float VISION_WIDTH  = 360f;
     private static final float VISION_HEIGHT = 180f;
 
     private final Rectangle visionBox = new Rectangle();
+
 
     public static float HITBOX_WIDTH    = 90f;
     public static float HITBOX_HEIGHT   = 150f;
@@ -35,7 +38,9 @@ public class HuskHornhead extends BaseEnemy {
     private float anticipateTimer = 0f;
 
     public HuskHornhead(float x, float y, boolean facingRight) {
+
         super(x, y, HITBOX_WIDTH, HITBOX_HEIGHT, facingRight, MAX_HEALTH, true);
+
 
         setSpriteBox(FRAME_W, FRAME_H, SPRITE_OFFSET_X, SPRITE_OFFSET_Y);
 
@@ -57,6 +62,7 @@ public class HuskHornhead extends BaseEnemy {
         changeState(EnemyState.WALK);
     }
 
+
     private void updateVisionBox() {
         float centerY = bounds.y + bounds.height / 2f;
         float x = facingRight ? bounds.x + bounds.width
@@ -67,6 +73,8 @@ public class HuskHornhead extends BaseEnemy {
     @Override
     protected void updateAI(float delta, Rectangle target, Array<Rectangle> platforms) {
         updateVisionBox();
+
+
 
         boolean canSpot = (state == EnemyState.WALK || state == EnemyState.IDLE);
         if (canSpot && target != null && visionBox.overlaps(target)) {
@@ -87,6 +95,7 @@ public class HuskHornhead extends BaseEnemy {
                     velocity.x = 0;
                     changeState(EnemyState.TURN);
                 } else if (phaseTimer >= WALK_DURATION) {
+
                     phaseTimer = 0f;
                     velocity.x = 0;
                     changeState(EnemyState.IDLE);
@@ -120,6 +129,8 @@ public class HuskHornhead extends BaseEnemy {
                 break;
 
             case ATTACK_LUNGE:
+
+
                 velocity.x = facingRight ? LUNGE_SPEED : -LUNGE_SPEED;
 
                 boolean lungeWall  = isWallAhead(platforms, SENSOR_LOOKAHEAD) || isBlockedByWall();

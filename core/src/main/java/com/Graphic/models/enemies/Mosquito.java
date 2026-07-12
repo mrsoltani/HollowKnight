@@ -7,10 +7,13 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+
 public class Mosquito extends BaseEnemy {
+
 
     private static final int FRAME_W = 220;
     private static final int FRAME_H = 155;
+
 
     public static float HITBOX_WIDTH  = 90f;
     public static float HITBOX_HEIGHT = 70f;
@@ -18,7 +21,7 @@ public class Mosquito extends BaseEnemy {
     public static float SPRITE_OFFSET_Y = -30f;
 
     private static final float CONTACT_DAMAGE   = 1f;
-    private static final float MAX_HEALTH       = 2f;
+    private static final float MAX_HEALTH       = 25f;
 
     private static final float VISION_WIDTH  = 520f;
     private static final float VISION_HEIGHT = 320f;
@@ -31,6 +34,8 @@ public class Mosquito extends BaseEnemy {
     private static final float SWOOP_START_SPEED = 160f;
     private static final float SWOOP_ACCEL       = 900f;
     private static final float SWOOP_MAX_SPEED   = 900f;
+
+
 
     private static Rectangle globalMapBounds = null;
 
@@ -55,6 +60,7 @@ public class Mosquito extends BaseEnemy {
 
         changeState(EnemyState.IDLE);
     }
+
 
     public static void setMapBounds(Rectangle bounds) {
         globalMapBounds = bounds;
@@ -144,9 +150,11 @@ public class Mosquito extends BaseEnemy {
                 break;
         }
 
+
         if (globalMapBounds != null) {
             float nextX = bounds.x + velocity.x * delta;
             float nextY = bounds.y + velocity.y * delta;
+
 
             if (nextX < globalMapBounds.x) {
                 bounds.x = globalMapBounds.x;
@@ -155,6 +163,7 @@ public class Mosquito extends BaseEnemy {
                 bounds.x = globalMapBounds.x + globalMapBounds.width - bounds.width;
                 velocity.x = 0;
             }
+
 
             if (nextY < globalMapBounds.y) {
                 bounds.y = globalMapBounds.y;

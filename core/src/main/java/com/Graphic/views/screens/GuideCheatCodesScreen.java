@@ -18,6 +18,7 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
         {"Shift", "F1"}, {"Shift", "F2"}, {"Shift", "F3"},
         {"Shift", "F4"}, {"Shift", "F5"}, {"Shift", "F6"}
     };
+
     private static final float KEYCAP_H      = 42f;
     private static final float KEYCAP_RADIUS = 7f;
     private static final float KEY1_W        = 100f;
@@ -31,6 +32,7 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
     private static final float COL1_KEY_X    = 1200f;
     private static final float ROW_SPACING   = 110f;
     private static final float GRID_START_Y  = 760f;
+
 
     private static final String[] NAME_KEYS = {
         "cheat.soul",
@@ -54,6 +56,7 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
     private ShapeRenderer shapeRenderer;
 
 
+
     @Override protected String getTitle()     { return LocalizationManager.get("cheat.title"); }
     @Override protected int    getItemCount() { return 1; }
 
@@ -73,10 +76,12 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
     }
 
 
+
     @Override
     protected void onShow() {
         shapeRenderer = new ShapeRenderer();
     }
+
 
 
     @Override
@@ -89,11 +94,13 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         camera.update();
 
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         renderBackground();
         renderHeader();
         batch.end();
+
 
         shapeRenderer.setProjectionMatrix(camera.combined);
         Gdx.gl.glLineWidth(2f);
@@ -101,6 +108,7 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
         for (int i = 0; i < COMBOS.length; i++) renderComboBox(i);
         shapeRenderer.end();
         Gdx.gl.glLineWidth(1f);
+
 
         batch.begin();
         renderItems();
@@ -116,15 +124,21 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
         for (int i = 0; i < COMBOS.length; i++) {
             float rowY = rowY(i);
 
+
             FontManager.getMenuSmall().setColor(Color.WHITE);
             FontManager.getMenuSmall().draw(batch,
                 LocalizationManager.get(NAME_KEYS[i]),
                 COL1_TEXT_X, rowY);
 
+
+
+
+
             float boxCenterY = rowY - KEYCAP_H / 2f;
 
             String key1 = COMBOS[i][0];
             String key2 = COMBOS[i][1];
+
 
             layout.setText(FontManager.getMenuSmall(), key1);
             float ty1 = boxCenterY + layout.height / 2f;
@@ -132,11 +146,13 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
             FontManager.getMenuSmall().setColor(Color.WHITE);
             FontManager.getMenuSmall().draw(batch, key1, tx1, ty1);
 
+
             layout.setText(FontManager.getMenuSmall(), "+");
             float tyPlus = boxCenterY + layout.height / 2f;
             float txPlus = COL1_KEY_X + KEY1_W + (KEY_GAP + PLUS_W) / 2f - layout.width / 2f;
             FontManager.getMenuSmall().setColor(Color.WHITE);
             FontManager.getMenuSmall().draw(batch, "+", txPlus, tyPlus);
+
 
             float key2X = COL1_KEY_X + KEY1_W + KEY_GAP + PLUS_W;
             layout.setText(FontManager.getMenuSmall(), key2);
@@ -148,9 +164,11 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
 
         FontManager.getMenuSmall().setColor(Color.WHITE);
 
+
         FontManager.getMenu().setColor(Color.WHITE);
         drawCentered(LocalizationManager.get("menu.back"), getItemY(0), FontManager.getMenu());
     }
+
 
     private void renderComboBox(int index) {
         float ky = rowY(index) - KEYCAP_H;
@@ -159,7 +177,9 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
 
         shapeRenderer.setColor(Color.WHITE);
 
+
         drawRoundedBox(COL1_KEY_X, ky, KEY1_W, kh, r);
+
 
         float key2X = COL1_KEY_X + KEY1_W + KEY_GAP + PLUS_W;
         drawRoundedBox(key2X, ky, KEY2_W, kh, r);
@@ -195,8 +215,11 @@ public class GuideCheatCodesScreen extends BaseMenuScreen {
     }
 
 
+
     @Override
     protected void handleExtraInput(float delta) {
+
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             goBack();
         }
