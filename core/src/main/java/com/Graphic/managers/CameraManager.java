@@ -28,7 +28,6 @@ public class CameraManager {
 
     public static void shake(float intensity, float duration) {
         if (intensity <= 0f || duration <= 0f) return;
-
         shakeIntensity = Math.max(shakeIntensity, intensity);
         shakeDuration = Math.max(shakeDuration, duration);
         shakeTimer = Math.max(shakeTimer, duration);
