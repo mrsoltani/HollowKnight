@@ -1,10 +1,13 @@
 package com.Graphic.models.enemies;
 
+import com.Graphic.managers.EventBus;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -33,11 +36,21 @@ public class CrystalGuardian extends BaseEnemy {
     private static final float VISION_HEIGHT      = 380f;
     private static final float AGGRO_SCALE_FACTOR = 3.0f;
 
-    private static final float LASER_GUN_OFFSET_X  = 80f;
-    private static final float LASER_GUN_OFFSET_Y  = 60f;
-    private static final float LASER_HEIGHT        = 24f;
+    private static final float LASER_GUN_OFFSET_X  = 38f;
+    private static final float LASER_GUN_OFFSET_Y  = 89f;
+    private static final float LASER_HEIGHT        = 10f;
+    private static final float LASER_VISUAL_HEIGHT = 28f;
+    private static final float LASER_MAX_LENGTH    = 4000f;
+    private static final float LASER_ORB_SIZE        = 52f;
+    private static final float LASER_ORB_PULSE_DEPTH = 0.06f;
+    private static final float LASER_ORB_PULSE_SPEED = 7.5f;
+    private static final float SHOOT_FRAME_TIME       = 0.10f;
+    private static final int   SHOOT_HOLD_FRAME_INDEX = 3;
+    private static final int   SHOOT_FRAME_COUNT      = 7;
+    private static final float LASER_CORE_SLICE_START = 160f / 228f;
+    private static final float LASER_CORE_SLICE_END   = 184f / 228f;
     private static final float LASER_DAMAGE_RATE   = 0.08f;
-    private static final float LASER_HOLD_DURATION = 3.0f;
+    private static final float LASER_HOLD_DURATION = 2.0f;
 
     private final Rectangle visionBox = new Rectangle();
     private boolean playerSpotted     = false;
@@ -50,9 +63,11 @@ public class CrystalGuardian extends BaseEnemy {
 
     private TextureAtlas                        laserAtlas;
     private Animation<TextureAtlas.AtlasRegion> chargeStartAnim;
-    private Animation<TextureAtlas.AtlasRegion> chargeLoopAnim;
+    private Animation<TextureRegion>            chargedOrbAnim;
     private Animation<TextureAtlas.AtlasRegion> beamAnim;
-    private TextureAtlas.AtlasRegion            laserGlow;
+    private Texture                            chargedOrbTexture;
+    private Texture                            shootPoseTexture;
+    private TextureRegion[]                    shootPoseFrames;
 
     private float   laserStateTime    = 0f;
     private boolean windupDone        = false;
@@ -60,6 +75,9 @@ public class CrystalGuardian extends BaseEnemy {
     private float   laserDamageTimer  = 0f;
     private float   beamStateTime     = 0f;
     private float   laserHoldTimer    = 0f;
+    private boolean laserRecovery     = false;
+    private float   laserRecoveryTime = 0f;
+    private EnemyState postLaserState = EnemyState.WALK;
 
     private Array<Rectangle> laserPlatforms;
     private Rectangle        laserTarget;
@@ -94,32 +112,34 @@ public class CrystalGuardian extends BaseEnemy {
     private void loadLaserAssets() {
         laserAtlas = new TextureAtlas(Gdx.files.internal("enemies/Laser/Laser.atlas"));
 
-        Array<TextureAtlas.AtlasRegion> startFrames = new Array<>();
-        Array<TextureAtlas.AtlasRegion> loopFrames  = new Array<>();
-
-        for (int i = 0; i <= 10; i++) {
-            String name = String.format("crystalLaser%03d", i);
-            TextureAtlas.AtlasRegion r = laserAtlas.findRegion(name);
-            if (r != null) startFrames.add(r);
-        }
-        for (int i = 11; i <= 14; i++) {
-            String name = String.format("crystalLaser%03d", i);
-            TextureAtlas.AtlasRegion r = laserAtlas.findRegion(name);
-            if (r != null) loopFrames.add(r);
-        }
-
-        chargeStartAnim = startFrames.size > 0 ? new Animation<>(0.05f, startFrames, Animation.PlayMode.NORMAL) : null;
-        chargeLoopAnim = loopFrames.size > 0 ? new Animation<>(0.05f, loopFrames, Animation.PlayMode.LOOP) : null;
-
+        Array<TextureAtlas.AtlasRegion> growFrames = new Array<>();
         Array<TextureAtlas.AtlasRegion> beamFrames = new Array<>();
-        for (int i = 0; i <= 11; i++) {
-            String name = String.format("Laser Beam Cln_beam_shot_effect%04d", i);
-            TextureAtlas.AtlasRegion r = laserAtlas.findRegion(name);
+
+        for (int i = 0; i <= 7; i++) {
+            TextureAtlas.AtlasRegion r = laserAtlas.findRegion(String.format("Laser Beam Cln_beam_shot_effect%04d", i));
+            if (r != null) growFrames.add(r);
+        }
+        for (int i = 4; i <= 7; i++) {
+            TextureAtlas.AtlasRegion r = laserAtlas.findRegion(String.format("Laser Beam Cln_beam_shot_effect%04d", i));
             if (r != null) beamFrames.add(r);
         }
 
-        beamAnim = beamFrames.size > 0 ? new Animation<>(0.05f, beamFrames, Animation.PlayMode.LOOP) : null;
-        laserGlow = laserAtlas.findRegion("laser_glow");
+        chargeStartAnim = growFrames.size > 0 ? new Animation<>(0.09f, growFrames, Animation.PlayMode.NORMAL) : null;
+        beamAnim        = beamFrames.size > 0 ? new Animation<>(0.08f, beamFrames, Animation.PlayMode.LOOP) : null;
+
+        chargedOrbTexture = new Texture(Gdx.files.internal("enemies/Crystalized/ChargedOrbClean.png"));
+        chargedOrbTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        TextureRegion[][] orbGrid = TextureRegion.split(chargedOrbTexture, 81, 81);
+        Array<TextureRegion> orbFrames = new Array<>();
+        int[] orbOrder = {0, 1, 2, 3, 2, 1};
+        for (int frameIndex : orbOrder) orbFrames.add(orbGrid[0][frameIndex]);
+        chargedOrbAnim = new Animation<>(0.08f, orbFrames, Animation.PlayMode.LOOP);
+
+        shootPoseTexture = new Texture(Gdx.files.internal("enemies/Crystalized/Shoot.png"));
+        shootPoseTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        TextureRegion[][] shootGrid = TextureRegion.split(shootPoseTexture, FRAME_W, FRAME_H);
+        shootPoseFrames = new TextureRegion[SHOOT_FRAME_COUNT];
+        for (int i = 0; i < SHOOT_FRAME_COUNT; i++) shootPoseFrames[i] = shootGrid[0][i];
     }
 
     private void updateVisionBox() {
@@ -150,29 +170,44 @@ public class CrystalGuardian extends BaseEnemy {
                         windupDone       = false;
                         laserDamageTimer = 0f;
                         beamStateTime    = 0f;
+                        laserRecovery   = false;
+                        laserRecoveryTime = 0f;
 
                         laserHoldTimer   = LASER_HOLD_DURATION;
                         changeState(EnemyState.SHOOT);
+                        EventBus.emit(EventBus.Event.ENEMY_CRYSTAL_LASER_CHARGE, enemyTypeName());
                     }
                 }
                 break;
 
             case SHOOT:
                 velocity.x = 0;
+
+                if (laserRecovery) {
+                    laserRecoveryTime += delta;
+                    float recoveryDuration = (SHOOT_FRAME_COUNT - SHOOT_HOLD_FRAME_INDEX - 1) * SHOOT_FRAME_TIME;
+                    if (laserRecoveryTime >= recoveryDuration) {
+                        if (postLaserState == EnemyState.TURN) {
+                            beginTurn(EnemyState.WALK);
+                        } else {
+                            changeState(EnemyState.WALK);
+                        }
+                    }
+                    break;
+                }
+
                 fireLaser(delta, target);
 
-                if (anim.isFinished(EnemyState.SHOOT)) {
-
+                if (windupDone) {
                     laserHoldTimer -= delta;
 
                     if (laserHoldTimer <= 0f) {
                         enrageTimer = 0f;
                         boolean playerOnRight = playerIsOnRight(target);
-                        if (playerOnRight != facingRight) {
-                            beginTurn(EnemyState.WALK);
-                        } else {
-                            changeState(EnemyState.WALK);
-                        }
+                        postLaserState = playerOnRight != facingRight ? EnemyState.TURN : EnemyState.WALK;
+                        laserRecovery = true;
+                        laserRecoveryTime = 0f;
+                        EventBus.emit(EventBus.Event.ENEMY_CRYSTAL_LASER_STOP, this);
                     }
                 }
                 break;
@@ -264,17 +299,20 @@ public class CrystalGuardian extends BaseEnemy {
         laserStateTime += delta;
 
         if (!windupDone) {
-            if (chargeStartAnim != null && chargeStartAnim.isAnimationFinished(laserStateTime)) {
+            boolean chargeReady = chargeStartAnim == null || chargeStartAnim.isAnimationFinished(laserStateTime);
+            boolean poseReady   = anim.getStateTime() >= SHOOT_HOLD_FRAME_INDEX * SHOOT_FRAME_TIME;
+            if (chargeReady && poseReady) {
                 windupDone = true;
+                beamStateTime = 0f;
+                EventBus.emit(EventBus.Event.ENEMY_CRYSTAL_LASER_START, this);
             }
             return;
         }
 
         beamStateTime += delta;
 
-        if (laserPlatforms != null) {
-            laserEndX = calculateLaserHit();
-        }
+        laserEndX = facingRight ? getGunBarrelX() + LASER_MAX_LENGTH
+                                : getGunBarrelX() - LASER_MAX_LENGTH;
 
         if (target != null) {
             laserDamageTimer -= delta;
@@ -287,30 +325,8 @@ public class CrystalGuardian extends BaseEnemy {
         }
     }
 
-    private float calculateLaserHit() {
-        float gunX  = getGunBarrelX();
-        float gunY  = getGunBarrelY();
-        float limit = facingRight ? (bounds.x + 2000f) : (bounds.x - 2000f);
-
-        for (Rectangle wall : laserPlatforms) {
-            if (facingRight  && wall.x < gunX) continue;
-            if (!facingRight && wall.x + wall.width > gunX) continue;
-
-            float beamTop = gunY + LASER_HEIGHT / 2f;
-            float beamBot = gunY - LASER_HEIGHT / 2f;
-            if (wall.y > beamTop || wall.y + wall.height < beamBot) continue;
-
-            if (facingRight) {
-                if (wall.x < limit) limit = wall.x;
-            } else {
-                if (wall.x + wall.width > limit) limit = wall.x + wall.width;
-            }
-        }
-        return limit;
-    }
-
     public boolean isPlayerInBeam(Rectangle player) {
-        if (!windupDone) return false;
+        if (!windupDone || laserRecovery || state != EnemyState.SHOOT || isDying()) return false;
         float gunX  = getGunBarrelX();
         float gunY  = getGunBarrelY();
         float beamTop = gunY + LASER_HEIGHT / 2f;
@@ -318,8 +334,8 @@ public class CrystalGuardian extends BaseEnemy {
 
         boolean inYBand   = player.y < beamTop && player.y + player.height > beamBot;
         boolean inXRange  = facingRight
-            ? (player.x < laserEndX && player.x + player.width > gunX)
-            : (player.x + player.width > laserEndX && player.x < gunX);
+            ? (player.x + player.width > gunX && player.x < laserEndX)
+            : (player.x < gunX && player.x + player.width > laserEndX);
 
         return inYBand && inXRange;
     }
@@ -334,6 +350,11 @@ public class CrystalGuardian extends BaseEnemy {
 
     private float getGunBarrelY() {
         return bounds.y + LASER_GUN_OFFSET_Y;
+    }
+
+    @Override
+    protected float groundStepInterval() {
+        return state == EnemyState.WALK ? 0.28f : 0f;
     }
 
     @Override
@@ -354,40 +375,92 @@ public class CrystalGuardian extends BaseEnemy {
             shapes.rect(visionBox.x, visionBox.y, visionBox.width, visionBox.height);
             shapes.setColor(Color.GREEN);
             shapes.line(homeX, bounds.y - 6, homeX, bounds.y + 6);
+
+            if (state == EnemyState.SHOOT && windupDone && !laserRecovery) {
+                shapes.setColor(Color.MAGENTA);
+                float gunX = getGunBarrelX();
+                float gunY = getGunBarrelY();
+                float bx = facingRight ? gunX : gunX - LASER_MAX_LENGTH;
+                shapes.rect(bx, gunY - LASER_HEIGHT / 2f, LASER_MAX_LENGTH, LASER_HEIGHT);
+            }
         }
     }
 
     @Override
     public void render(SpriteBatch batch) {
-        super.render(batch);
+        if (state == EnemyState.SHOOT && !isDying() && shootPoseFrames != null) {
+            int poseIndex;
+            if (laserRecovery) {
+                int recoveryOffset = Math.min(
+                    (int)(laserRecoveryTime / SHOOT_FRAME_TIME),
+                    SHOOT_FRAME_COUNT - SHOOT_HOLD_FRAME_INDEX - 2);
+                poseIndex = SHOOT_HOLD_FRAME_INDEX + 1 + recoveryOffset;
+            } else if (windupDone) {
+                poseIndex = SHOOT_HOLD_FRAME_INDEX;
+            } else {
+                poseIndex = Math.min((int)(anim.getStateTime() / SHOOT_FRAME_TIME),
+                    SHOOT_HOLD_FRAME_INDEX);
+            }
+
+            TextureRegion poseFrame = shootPoseFrames[poseIndex];
+            boolean shouldFlip = facingRight;
+            if (poseFrame.isFlipX() != shouldFlip) poseFrame.flip(true, false);
+            float poseX = bounds.x + bounds.width / 2f - frameWidth / 2f + spriteOffsetX;
+            float poseY = bounds.y + spriteOffsetY;
+            batch.draw(poseFrame, poseX, poseY, frameWidth, frameHeight);
+        } else {
+            super.render(batch);
+        }
 
         if (state != EnemyState.SHOOT || isDying()) return;
+
+        if (laserRecovery) return;
 
         float gunX = getGunBarrelX();
         float gunY = getGunBarrelY();
 
-        TextureAtlas.AtlasRegion chargeFrame = null;
-        if (windupDone && chargeLoopAnim != null) {
-            chargeFrame = chargeLoopAnim.getKeyFrame(laserStateTime);
-        } else if (!windupDone && chargeStartAnim != null) {
+        TextureRegion chargeFrame = null;
+        if (!windupDone && chargeStartAnim != null) {
             chargeFrame = chargeStartAnim.getKeyFrame(laserStateTime);
-        }
-
-        if (chargeFrame != null) {
-            float orbSize = 48f;
-            batch.draw(chargeFrame, gunX - orbSize / 2f, gunY - orbSize / 2f, orbSize, orbSize);
+        } else if (windupDone && chargedOrbAnim != null) {
+            chargeFrame = chargedOrbAnim.getKeyFrame(beamStateTime);
         }
 
         if (windupDone && beamAnim != null) {
-            TextureAtlas.AtlasRegion currentBeamFrame = beamAnim.getKeyFrame(beamStateTime);
-            float beamLength = Math.abs(laserEndX - gunX);
-            float drawX      = facingRight ? gunX : laserEndX;
+            TextureAtlas.AtlasRegion frame = beamAnim.getKeyFrame(beamStateTime);
+            float beamY = gunY - LASER_VISUAL_HEIGHT / 2f;
 
-            batch.draw(currentBeamFrame, drawX, gunY - LASER_HEIGHT / 2f, beamLength, LASER_HEIGHT);
+            float uSpan = frame.getU2() - frame.getU();
+            float u1 = frame.getU() + uSpan * LASER_CORE_SLICE_START;
+            float u2 = frame.getU() + uSpan * LASER_CORE_SLICE_END;
 
-            if (laserGlow != null) {
-                float glowSize = 60f;
-                batch.draw(laserGlow, gunX - glowSize / 2f, gunY - glowSize / 2f, glowSize, glowSize);
+            float drawX = facingRight ? gunX : gunX - LASER_MAX_LENGTH;
+            batch.draw(frame.getTexture(),
+                drawX, beamY, LASER_MAX_LENGTH, LASER_VISUAL_HEIGHT,
+                u1, frame.getV2(), u2, frame.getV());
+        }
+
+        if (chargeFrame != null) {
+            float pulse = windupDone
+                ? 1f + LASER_ORB_PULSE_DEPTH * (float)Math.sin(beamStateTime * LASER_ORB_PULSE_SPEED)
+                : 1f;
+
+            if (windupDone) {
+                float size = LASER_ORB_SIZE * pulse;
+                batch.draw(chargeFrame, gunX - size / 2f, gunY - size / 2f, size, size);
+            } else {
+                float scale = 0.7f;
+                float w = 228f * scale;
+                float h = 123f * scale;
+                float anchorX = 170f / 228f;
+                float anchorY = 1f - (60f / 123f);
+                float drawY = gunY - h * anchorY;
+                if (facingRight) {
+                    batch.draw(chargeFrame, gunX - w * anchorX, drawY, w, h);
+                } else {
+                    float orbDrawX = gunX - w * (1f - anchorX);
+                    batch.draw(chargeFrame, orbDrawX + w, drawY, -w, h);
+                }
             }
         }
     }
@@ -401,8 +474,15 @@ public class CrystalGuardian extends BaseEnemy {
     }
 
     @Override
+    protected void onKilled() {
+        EventBus.emit(EventBus.Event.ENEMY_CRYSTAL_LASER_STOP, this);
+    }
+
+    @Override
     public void dispose() {
         super.dispose();
         if (laserAtlas != null) laserAtlas.dispose();
+        if (chargedOrbTexture != null) chargedOrbTexture.dispose();
+        if (shootPoseTexture != null) shootPoseTexture.dispose();
     }
 }

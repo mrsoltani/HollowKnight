@@ -279,4 +279,42 @@ public class TiledMapHelper {
             this.y = y;
         }
     }
+
+    public Array<LaserSpawnData> getLaserSpawns() {
+        Array<LaserSpawnData> result = new Array<>();
+        MapLayer layer = tiledMap.getLayers().get("laserSpawn");
+        if (layer == null) {
+            Gdx.app.log("TiledMapHelper", "No 'laserSpawn' layer found.");
+            return result;
+        }
+
+        final float defaultWidth  = 26f;
+        final float defaultHeight = 16f;
+
+        for (MapObject obj : layer.getObjects()) {
+            float x, y;
+            if (obj instanceof PointMapObject) {
+                Vector2 p = ((PointMapObject) obj).getPoint();
+                x = p.x; y = p.y;
+            } else if (obj instanceof RectangleMapObject) {
+                Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                x = r.x; y = r.y;
+            } else {
+                Float px = obj.getProperties().get("x", Float.class);
+                Float py = obj.getProperties().get("y", Float.class);
+                if (px == null || py == null) continue;
+                x = px; y = py;
+            }
+
+            float w = defaultWidth;
+            float h = defaultHeight;
+            Float wProp = obj.getProperties().get("width", Float.class);
+            Float hProp = obj.getProperties().get("height", Float.class);
+            if (wProp != null) w = wProp;
+            if (hProp != null) h = hProp;
+
+            result.add(new LaserSpawnData(x, y, w, h));
+        }
+        return result;
+    }
 }
