@@ -10,14 +10,15 @@ buildscript {
   }
 }
 plugins {
-  id "application"
+  id 'application'
+  id 'java'
 }
 apply plugin: 'io.github.fourlastor.construo'
-
 
 import io.github.fourlastor.construo.Target
 
 sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
+
 application.mainClass = 'com.Graphic.lwjgl3.Lwjgl3Launcher'
 application.applicationName = appName
 eclipse.project.name = appName + '-lwjgl3'
@@ -39,7 +40,6 @@ dependencies {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
       implementation "io.github.berstanio:gdx-svmhelper-extension-box2d:$graalHelperVersion"
       implementation "io.github.berstanio:gdx-svmhelper-extension-freetype:$graalHelperVersion"
-
   }
   constraints{
     implementation("org.lwjgl:lwjgl:$lwjgl3Version")
@@ -64,6 +64,11 @@ jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
   dependsOn configurations.runtimeClasspath
   from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+
+  from rootProject.fileTree('assets') {
+    into '/'
+  }
+
   exclude('META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
   dependencies {
     exclude('META-INF/INDEX.LIST', 'META-INF/maven/**')
@@ -145,8 +150,23 @@ construo {
   }
 }
 
-tasks.register('dist') {
-  dependsOn 'jar'
+task dist(type: Jar) {
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    from rootProject.fileTree('assets') {
+        into '/'
+    }
+
+    archiveFileName = 'AP-Graphic-Project-Fat.jar'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    manifest {
+        attributes 'Main-Class': 'com.Graphic.lwjgl3.Lwjgl3Launcher'
+    }
 }
 
 distributions {
