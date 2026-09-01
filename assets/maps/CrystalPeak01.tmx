@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="250" height="300" tilewidth="8" tileheight="8" infinite="0" nextlayerid="70" nextobjectid="247">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="250" height="300" tilewidth="8" tileheight="8" infinite="0" nextlayerid="70" nextobjectid="248">
  <tileset firstgid="1" source="textures/forgotten crossroads/SimplePath.tsx"/>
  <tileset firstgid="341" source="textures/forgotten crossroads/FlatPath.tsx"/>
  <tileset firstgid="597" source="textures/forgotten crossroads/CdFloor.tsx"/>
@@ -1911,6 +1911,9 @@
   <object id="242" name="SPAWN_UP" x="1034.82" y="219.909">
    <point/>
   </object>
+  <object id="247" name="SpawnPlayer" x="209.091" y="2230.3">
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="68" name="enemies">
   <object id="243" x="1081.03" y="496.485">
@@ -1930,7 +1933,7 @@
   <object id="199" x="-606.061" y="978.788"/>
   <object id="239" x="1955.7" y="1928.24" width="54.6666" height="392.635">
    <properties>
-    <property name="location" value="CRYSTAL_PEAK_02"/>
+    <property name="location" value="CRYSTAL_PEAK_06"/>
     <property name="targetSpawn" value="SPAWN_WEST"/>
    </properties>
   </object>
@@ -1939,9 +1942,6 @@
     <property name="location" value="CRYSTAL_PEAK_04"/>
     <property name="targetSpawn" value="SPAWN_EAST"/>
    </properties>
-  </object>
-  <object id="241" name="SpawnPlayer" x="117.333" y="2250.67">
-   <point/>
   </object>
   <object id="246" x="972.727" y="930.303"/>
  </objectgroup>
