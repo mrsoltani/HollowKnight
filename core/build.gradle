@@ -18,8 +18,3 @@ dependencies {
 jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
-task packKnight(type: JavaExec) {
-  mainClass = 'com.badlogic.gdx.tools.texturepacker.TexturePacker'
-  classpath files('path/to/gdx-tools.jar')
-  args = ['assets/sprites/knight', 'assets/sprites', 'knight']
-}
