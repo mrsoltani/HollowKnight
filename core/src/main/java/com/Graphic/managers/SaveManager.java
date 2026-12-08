@@ -38,9 +38,12 @@ public class SaveManager {
     private static void seedFromBundledSave(FileHandle target) {
         FileHandle bundled = Gdx.files.internal(BUNDLED_SAVE);
         if (!bundled.exists()) return;
+        FileHandle temp = target.sibling(target.name() + ".tmp");
         try {
-            bundled.copyTo(target);
+            bundled.copyTo(temp);
+            temp.moveTo(target);
         } catch (Exception e) {
+            temp.delete();
             Gdx.app.error("SaveManager", "Could not copy the default save file.", e);
         }
     }

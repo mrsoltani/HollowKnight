@@ -122,7 +122,7 @@ construo {
   humanName.set(appName)
   jlink {
     guessModulesFromJar.set(false)
-    modules.addAll("java.base", "java.management", "java.desktop", "jdk.unsupported")
+    modules.addAll("java.base", "java.management", "java.desktop", "java.sql", "jdk.unsupported")
   }
 
   targets.configure {
