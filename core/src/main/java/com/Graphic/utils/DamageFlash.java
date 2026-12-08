@@ -22,10 +22,16 @@ public final class DamageFlash {
     public static void draw(SpriteBatch batch, TextureRegion frame,
                             float x, float y, float w, float h,
                             float remaining) {
+        draw(batch, frame, x, y, w, h, 0f, 0f, 0f, remaining);
+    }
+
+    public static void draw(SpriteBatch batch, TextureRegion frame,
+                            float x, float y, float w, float h,
+                            float originX, float originY, float rotation, float remaining) {
         if (frame == null) return;
 
         if (remaining <= 0f) {
-            batch.draw(frame, x, y, w, h);
+            drawFrame(batch, frame, x, y, w, h, originX, originY, rotation);
             return;
         }
 
@@ -33,13 +39,22 @@ public final class DamageFlash {
 
         float gb = MathUtils.lerp(1f, TINT_FLOOR, t);
         batch.setColor(1f, gb, gb, 1f);
-        batch.draw(frame, x, y, w, h);
+        drawFrame(batch, frame, x, y, w, h, originX, originY, rotation);
 
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.setColor(GLOW_R, GLOW_G, GLOW_B, GLOW_ALPHA * t);
-        batch.draw(frame, x, y, w, h);
+        drawFrame(batch, frame, x, y, w, h, originX, originY, rotation);
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 
         batch.setColor(Color.WHITE);
+    }
+
+    private static void drawFrame(SpriteBatch batch, TextureRegion frame, float x, float y,
+                                  float w, float h, float originX, float originY, float rotation) {
+        if (rotation == 0f) {
+            batch.draw(frame, x, y, w, h);
+        } else {
+            batch.draw(frame, x, y, originX, originY, w, h, 1f, 1f, rotation);
+        }
     }
 }

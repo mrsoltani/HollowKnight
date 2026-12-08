@@ -1,6 +1,7 @@
 package com.Graphic.managers;
 
 import com.Graphic.models.SolidBlock;
+import com.Graphic.managers.CharmManager;
 import com.Graphic.models.spells.Damageable;
 import com.Graphic.models.spells.Fireball;
 import com.Graphic.models.spells.Scream;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -20,6 +22,14 @@ public class SpellManager {
 
     private final Array<Fireball> fireballs = new Array<>();
     private final Array<Scream> screams = new Array<>();
+
+    public interface ImpactListener {
+        void fireballHit(float x, float y, boolean towardRight, boolean voidHeart);
+        void fireballWall(float x, float y, boolean towardRight, boolean voidHeart);
+        void screamHit(float x, float y, boolean voidHeart);
+    }
+    private ImpactListener impactListener;
+    public void setImpactListener(ImpactListener l) { impactListener = l; }
 
     public SpellManager() {
         ballAtlas   = new TextureAtlas(Gdx.files.internal("sprites/spells/Ball.atlas"));
@@ -59,13 +69,24 @@ public class SpellManager {
 
                 if (blocked) {
                     fb.hitWall();
+                    if (impactListener != null) {
+                        Rectangle h = fb.getHitbox();
+                        impactListener.fireballWall(fb.isFacingRight() ? h.x + h.width : h.x,
+                            h.y + h.height / 2f, fb.isFacingRight(), fb.isVoidHeartActive());
+                    }
                 } else if (targets != null) {
                     for (Damageable target : targets) {
                         if (fb.hasHit(target)) continue;
-                        if (fb.getHitbox().overlaps(target.getBounds())) {
+                        Rectangle tb = target.getBounds();
+                        if (tb != null && fb.getHitbox().overlaps(tb)) {
                             boolean fromRight = isFromRight(fb.getHitbox().x + fb.getHitbox().width / 2f, target);
-                            target.takeDamage(fb.getDamage(), fromRight);
+                            target.takeDamage(fb.getDamage() * CharmManager.damageMultiplier(), fromRight);
                             fb.registerHit(target);
+                            if (impactListener != null) {
+                                float hx = MathUtils.clamp(fb.getHitbox().x + fb.getHitbox().width / 2f, tb.x, tb.x + tb.width);
+                                float hy = MathUtils.clamp(fb.getHitbox().y + fb.getHitbox().height / 2f, tb.y, tb.y + tb.height);
+                                impactListener.fireballHit(hx, hy, fb.isFacingRight(), fb.isVoidHeartActive());
+                            }
                         }
                     }
                 }
@@ -83,10 +104,13 @@ public class SpellManager {
             if (sc.isHitboxActive() && targets != null) {
                 for (Damageable target : targets) {
                     if (sc.hasHit(target)) continue;
-                    if (overlaps(sc.getHitboxPolygon(), target.getBounds())) {
+                    Rectangle tb = target.getBounds();
+                    if (tb != null && overlaps(sc.getHitboxPolygon(), tb)) {
                         boolean fromRight = isFromRight(sc.getPosition().x, target);
-                        target.takeDamage(sc.getDamage(), fromRight);
+                        target.takeDamage(sc.getDamage() * CharmManager.damageMultiplier(), fromRight);
                         sc.registerHit(target);
+                        if (impactListener != null)
+                            impactListener.screamHit(tb.x + tb.width / 2f, tb.y + tb.height / 2f, sc.isVoidHeartActive());
                     }
                 }
             }

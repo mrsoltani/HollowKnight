@@ -90,15 +90,17 @@ cd HollowKnight
 gradlew.bat lwjgl3:run
 ```
 
-Requires **Java 21**. Launches fullscreen.
+Requires **Java 17 or newer**. Launches fullscreen.
 
 Build a standalone jar with `./gradlew lwjgl3:jar` (or `jarWin` / `jarLinux` / `jarMac`).
+The jar runs from any folder with `java -jar "AP Graphic Project-1.0.0.jar"`. Save data is kept in
+`~/.ap-graphic-project/saves/` and starts from the bundled save on first launch.
 
 ---
 
 ## Built With
 
-Java 21 · LibGDX 1.14.1 · LWJGL3 · Gradle · Tiled · SQLite · custom GLSL shaders
+Java 17 · LibGDX 1.14.1 · LWJGL3 · Gradle · Tiled · SQLite · custom GLSL shaders
 
 ---
 

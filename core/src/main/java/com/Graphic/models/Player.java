@@ -61,7 +61,6 @@ public class Player {
     private float dashCooldownTimer   = 0f;
     private float attackCooldownTimer = 0f;
     private float airStallTimer       = 0f;
-    private float footstepTimer       = 0f;
 
     private float focusTimer          = 0f;
     private static final float FOCUS_DURATION = 1.0f;
@@ -171,6 +170,7 @@ public class Player {
         add(atlas, PlayerState.SHADOW_DASH, "Shadow Dash", 1f / 15f,        Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.DOUBLE_JUMP, "Double Jump", 1f / 14f,        Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.DOWN_SLASH,  "DownSlash",   FPS_ATTACK,      Animation.PlayMode.NORMAL);
+        if (!loadUpSlash()) add(atlas, PlayerState.UP_SLASH, "SlashAlt", FPS_ATTACK, Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.WALL_SLIDE,  "Wall Slide",  1f / 12f,        Animation.PlayMode.LOOP);
         add(atlas, PlayerState.WALL_JUMP,   "Walljump",    1f / 14f,        Animation.PlayMode.NORMAL);
 
@@ -182,6 +182,25 @@ public class Player {
 
         add(atlas, PlayerState.FIREBALL_CAST, "Fireball Cast", FPS_SPELL, Animation.PlayMode.NORMAL);
         add(atlas, PlayerState.SCREAM_CAST,   "Scream",        FPS_SPELL, Animation.PlayMode.NORMAL);
+    }
+
+    private static Array<TextureRegion> upSlashFrames;
+
+    private boolean loadUpSlash() {
+        if (upSlashFrames == null) {
+            Array<TextureRegion> frames = new Array<>();
+            for (int i = 0; ; i++) {
+                com.badlogic.gdx.files.FileHandle f = Gdx.files.internal("sprites/knight_upslash/UpSlash_" + i + ".png");
+                if (!f.exists()) break;
+                com.badlogic.gdx.graphics.Texture t = new com.badlogic.gdx.graphics.Texture(f);
+                t.setFilter(com.badlogic.gdx.graphics.Texture.TextureFilter.Linear, com.badlogic.gdx.graphics.Texture.TextureFilter.Linear);
+                frames.add(new TextureRegion(t));
+            }
+            if (frames.size == 0) return false;
+            upSlashFrames = frames;
+        }
+        animations.put(PlayerState.UP_SLASH, new Animation<>(FPS_ATTACK, upSlashFrames, Animation.PlayMode.NORMAL));
+        return true;
     }
 
     private void add(TextureAtlas atlas, PlayerState s, String regionName, float frameDuration, Animation.PlayMode mode) {
@@ -320,16 +339,22 @@ public class Player {
         if (invincibleTimer <= 0f) invincible = false;
     }
 
+    private boolean footstepsOn;
+
     private void updateFootsteps(float delta) {
-        if (onGround && state == PlayerState.RUN && velocity.x != 0) {
-            footstepTimer -= delta;
-            if (footstepTimer <= 0f) {
-                EventBus.emit(EventBus.Event.PLAYER_RUN);
-                footstepTimer = 0.32f;
-            }
-        } else {
-            footstepTimer = 0f;
+        boolean running = onGround && state == PlayerState.RUN && velocity.x != 0;
+        if (running && !footstepsOn) {
+            footstepsOn = true;
+            EventBus.emit(EventBus.Event.PLAYER_RUN);
+        } else if (!running && footstepsOn) {
+            silenceFootsteps();
         }
+    }
+
+    public void silenceFootsteps() {
+        if (!footstepsOn) return;
+        footstepsOn = false;
+        EventBus.emit(EventBus.Event.PLAYER_STOP_WALK);
     }
 
     private boolean isTouchingWall(boolean rightSide) {
@@ -555,6 +580,10 @@ public class Player {
             if (downHeld && !onGround) {
                 setState(PlayerState.DOWN_SLASH);
                 triggerAirStall();
+            } else if (upHeld) {
+                if (onGround) velocity.x = 0;
+                else          triggerAirStall();
+                setState(PlayerState.UP_SLASH);
             } else {
                 if (onGround) velocity.x = 0;
                 else          triggerAirStall();
@@ -705,6 +734,7 @@ public class Player {
             case ATTACK:
             case ATTACK_ALT:
             case DOWN_SLASH:
+            case UP_SLASH:
                 if (isFinished()) {
                     if (!onGround) setState(velocity.y < 0 ? PlayerState.FALL : PlayerState.AIRBORNE);
                     else           setState(velocity.x != 0 ? PlayerState.RUN : PlayerState.IDLE);
@@ -786,7 +816,11 @@ public class Player {
         takeDamage(amount, fromRight, false);
     }
 
+    private boolean cinematicImmune;
+    public void setCinematicImmune(boolean v) { cinematicImmune = v; }
+
     public void takeDamage(int amount, boolean fromRight, boolean heavyKnockback) {
+        if (cinematicImmune) return;
         if (invincible|| godMode || state == PlayerState.DEAD||state == PlayerState.SHADOW_DASH) return;
         CameraManager.shake(10f, 0.25f);
         health = Math.max(0, health - amount);
@@ -912,8 +946,17 @@ public class Player {
         return new Rectangle(bounds.x, centerY - ATTACK_RANGE, bounds.width, ATTACK_RANGE);
     }
 
+    public Rectangle getUpwardAttackBox() {
+        float w = bounds.width * 1.6f;
+        float centerY = bounds.y + bounds.height / 2f;
+        return new Rectangle(bounds.x + bounds.width / 2f - w / 2f, centerY, w, ATTACK_RANGE + bounds.height * 0.25f);
+    }
+
+    public Rectangle getActiveAttackBox() { return getAttackBoxFor(state); }
+
     private Rectangle getAttackBoxFor(PlayerState s) {
         if (s == PlayerState.DOWN_SLASH) return getDownwardAttackBox();
+        if (s == PlayerState.UP_SLASH) return getUpwardAttackBox();
         if (s == PlayerState.ATTACK || s == PlayerState.ATTACK_ALT) return getForwardAttackBox();
         return null;
     }
@@ -939,6 +982,8 @@ public class Player {
             case ATTACK:        EventBus.emit(EventBus.Event.PLAYER_ATTACK,       payload); break;
             case ATTACK_ALT:    EventBus.emit(EventBus.Event.PLAYER_ATTACK_ALT,   payload); break;
             case DOWN_SLASH:    EventBus.emit(EventBus.Event.PLAYER_DOWN_SLASH,   payload); break;
+            case UP_SLASH:      EventBus.emit(EventBus.Event.PLAYER_UP_SLASH,
+                                    new EffectSpawnData(bounds.x + bounds.width / 2f, bounds.y + bounds.height / 2f, facingRight)); break;
 
 
 

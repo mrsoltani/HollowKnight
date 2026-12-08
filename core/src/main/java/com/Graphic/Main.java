@@ -39,9 +39,7 @@ public class Main extends Game {
     }
 
     public void setScreen(GameViewScreen screen){
-        Gdx.app.log("NAV", "setScreen(" + screen + ") called — was on: " + this.getScreen());
         this.setScreen(screen.getScreen());
-        Gdx.app.log("NAV", "after switch, active screen is: " + this.getScreen());
     }
     public boolean isInGame() { return inGame; }
     public void setInGame(boolean inGame) {

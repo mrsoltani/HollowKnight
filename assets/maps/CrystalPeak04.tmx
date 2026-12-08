@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="700" height="200" tilewidth="8" tileheight="8" infinite="0" nextlayerid="74" nextobjectid="319">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="700" height="200" tilewidth="8" tileheight="8" infinite="0" nextlayerid="74" nextobjectid="320">
  <tileset firstgid="1" source="textures/forgotten crossroads/SimplePath.tsx"/>
  <tileset firstgid="341" source="textures/forgotten crossroads/FlatPath.tsx"/>
  <tileset firstgid="597" source="textures/forgotten crossroads/CdFloor.tsx"/>
@@ -1404,7 +1404,14 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="68" name="enemies"/>
+ <objectgroup id="68" name="enemies">
+  <object id="319" x="5130" y="1570">
+   <properties>
+    <property name="type" value="crystal crawler"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
  <objectgroup id="59" name="teleport">
   <object id="199" x="-606.061" y="978.788"/>
   <object id="299" x="4157.17" y="1580.68" width="536.667" height="62.635">

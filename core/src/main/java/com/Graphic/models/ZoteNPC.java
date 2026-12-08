@@ -202,14 +202,17 @@ public class ZoteNPC {
     private void checkHitboxes(Player player) {
         boolean isPlayerAttacking = (player.getState() == PlayerState.ATTACK ||
             player.getState() == PlayerState.ATTACK_ALT ||
-            player.getState() == PlayerState.DOWN_SLASH);
+            player.getState() == PlayerState.DOWN_SLASH ||
+            player.getState() == PlayerState.UP_SLASH);
 
         if (!isPlayerAttacking) return;
 
         Rectangle fw = player.getForwardAttackBox();
         Rectangle dw = player.getDownwardAttackBox();
+        Rectangle uw = player.getUpwardAttackBox();
 
-        if ((fw != null && fw.overlaps(bounds)) || (dw != null && dw.overlaps(bounds))) {
+        if ((fw != null && fw.overlaps(bounds)) || (dw != null && dw.overlaps(bounds))
+            || (uw.overlaps(bounds) && player.getState() == PlayerState.UP_SLASH)) {
             changeState(ZoteState.ATTACKING);
         }
     }

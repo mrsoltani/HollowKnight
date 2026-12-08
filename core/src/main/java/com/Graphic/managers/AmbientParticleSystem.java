@@ -12,6 +12,21 @@ public class AmbientParticleSystem {
 
     private float minScale;
     private float maxScale;
+    private Array<com.Graphic.models.SolidBlock> solids;
+
+    public void setSolids(Array<com.Graphic.models.SolidBlock> solids) { this.solids = solids; }
+
+    private java.util.function.BiPredicate<Float, Float> occluder;
+    public void setOccluder(java.util.function.BiPredicate<Float, Float> occluder) { this.occluder = occluder; }
+
+    private boolean insideSolid(float x, float y) {
+        if (solids == null) return false;
+        for (int i = 0; i < solids.size; i++) {
+            com.Graphic.models.SolidBlock b = solids.get(i);
+            if (b != null && b.bounds != null && b.bounds.contains(x, y)) return true;
+        }
+        return false;
+    }
 
     public AmbientParticleSystem(TextureRegion texture, int maxParticles, float minScale, float maxScale) {
         this.particleTexture = texture;
@@ -55,7 +70,10 @@ public class AmbientParticleSystem {
     }
 
     public void draw(SpriteBatch batch) {
-        for (AmbientParticle p : particles) {
+        for (int i = 0; i < particles.size; i++) {
+            AmbientParticle p = particles.get(i);
+            if (insideSolid(p.getX(), p.getY())) continue;
+            if (occluder != null && occluder.test(p.getX(), p.getY())) continue;
             p.draw(batch, particleTexture);
         }
 

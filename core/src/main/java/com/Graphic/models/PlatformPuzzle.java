@@ -7,9 +7,12 @@ import com.badlogic.gdx.utils.Array;
 
 public class PlatformPuzzle {
 
-    public enum State { IDLE, REVEALING, RETURNING, CHALLENGE, SOLVED }
+    public enum State { IDLE, REVEALING, RETURNING, CHALLENGE, WRONG, AUTO_SOLVING, SOLVED }
 
     private static final float REVEAL_HOLD_DURATION = 5f;
+    private static final float WRONG_PAUSE = 0.8f;
+    private float wrongTimer;
+    private boolean wrongPending;
 
     private final String groupId;
     private final PressurePlate plate;
@@ -64,6 +67,20 @@ public class PlatformPuzzle {
                 }
                 break;
 
+            case AUTO_SOLVING:
+                if (allPlatformsIdle()) {
+                    state = State.SOLVED;
+                    if (!rewardGiven) {
+                        rewardGiven = true;
+                        solvedPending = true;
+                        EventBus.emit(EventBus.Event.PUZZLE_SOLVED, groupId);
+                    }
+                }
+                break;
+            case WRONG:
+                wrongTimer += delta;
+                if (wrongTimer >= WRONG_PAUSE) startReveal();
+                break;
             case CHALLENGE:
                 break;
 
@@ -96,6 +113,17 @@ public class PlatformPuzzle {
                 EventBus.emit(EventBus.Event.PUZZLE_SOLVED, groupId);
             }
         }
+        else {
+            state = State.WRONG;
+            wrongTimer = 0f;
+            wrongPending = true;
+        }
+    }
+
+    public boolean consumeWrongPending() {
+        boolean b = wrongPending;
+        wrongPending = false;
+        return b;
     }
 
     private boolean allPlatformsIdle() {
@@ -109,6 +137,13 @@ public class PlatformPuzzle {
         for (int i = 0; i < platforms.size; i++) {
             if (!platforms.get(i).matches(targets.get(i))) return false;
         }
+        return true;
+    }
+
+    public boolean cheatSolve() {
+        if (state == State.SOLVED || state == State.AUTO_SOLVING) return false;
+        for (int i = 0; i < platforms.size; i++) platforms.get(i).rotateTo(targets.get(i));
+        state = State.AUTO_SOLVING;
         return true;
     }
 

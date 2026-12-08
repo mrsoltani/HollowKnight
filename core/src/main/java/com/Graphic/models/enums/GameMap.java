@@ -13,7 +13,8 @@ public enum GameMap {
     CRYSTAL_PEAK_04("maps/CrystalPeak04.tmx", "CRYSTAL_PEAK"),
     CRYSTAL_PEAK_05("maps/CrystalPeak05.tmx", "CRYSTAL_PEAK"),
     CRYSTAL_PEAK_06("maps/CrystalPeak06.tmx", "CRYSTAL_PEAK"),
-    CRYSTAL_PEAK("maps/crystal peak/Map.tmx", "CRYSTAL_PEAK");
+    CRYSTAL_PEAK("maps/crystal peak/Map.tmx", "CRYSTAL_PEAK"),
+    DREAM_ARENA("maps/DreamArena.tmx", "DREAM");
 
     private final String filePath;
     private final String areaTag;

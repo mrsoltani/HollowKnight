@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="240" height="150" tilewidth="8" tileheight="8" infinite="0" nextlayerid="11" nextobjectid="22">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="240" height="150" tilewidth="8" tileheight="8" infinite="0" nextlayerid="11" nextobjectid="24">
  <tileset firstgid="1" source="textures/forgotten crossroads/Stone Road.tsx"/>
  <tileset firstgid="4097" source="textures/forgotten crossroads/Statue.tsx"/>
  <tileset firstgid="5357" source="Holder.tsx"/>
@@ -473,6 +473,12 @@
   <object id="3" x="1740.24" y="356.061"/>
   <object id="5" x="-11.7576" y="306.061" width="1760" height="44"/>
   <object id="15" name="SPAWN_WEST" x="187.242" y="938.061">
+   <point/>
+  </object>
+  <object id="22" name="SPAWN_PORTAL" x="1320" y="938.061">
+   <point/>
+  </object>
+  <object id="23" name="DREAM_PORTAL" x="1540" y="985.394">
    <point/>
   </object>
  </objectgroup>

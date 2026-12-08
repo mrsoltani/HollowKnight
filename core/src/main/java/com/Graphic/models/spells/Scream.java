@@ -13,7 +13,8 @@ public class Scream {
     public enum Phase { ACTIVE, FINISHED }
 
 
-    public static float HEIGHT        = 200f;
+    public static float SCALE         = 1.6f;
+    public static float HEIGHT        = 200f * SCALE;
     public static float ANGLE_DEGREES = 60f;
 
 
@@ -100,8 +101,8 @@ public class Scream {
 
     public void render(SpriteBatch batch) {
         TextureRegion frame = getFrame();
-        float w = frame.getRegionWidth();
-        float h = frame.getRegionHeight();
+        float w = frame.getRegionWidth() * SCALE;
+        float h = frame.getRegionHeight() * SCALE;
 
         batch.draw(frame, position.x - w / 2f, position.y, w, h);
     }

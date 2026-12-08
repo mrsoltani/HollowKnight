@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="250" height="300" tilewidth="8" tileheight="8" infinite="0" nextlayerid="70" nextobjectid="248">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="250" height="300" tilewidth="8" tileheight="8" infinite="0" nextlayerid="71" nextobjectid="251">
  <tileset firstgid="1" source="textures/forgotten crossroads/SimplePath.tsx"/>
  <tileset firstgid="341" source="textures/forgotten crossroads/FlatPath.tsx"/>
  <tileset firstgid="597" source="textures/forgotten crossroads/CdFloor.tsx"/>
@@ -1922,6 +1922,12 @@
    </properties>
    <point/>
   </object>
+  <object id="248" x="1060" y="2099">
+   <properties>
+    <property name="type" value="wingedlancer"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="59" name="teleport">
   <object id="198" x="0.909091" y="1932.24" width="54.6666" height="363.635">
@@ -3771,4 +3777,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
+ <objectgroup id="70" name="breakableProps">
+  <object id="249" name="crystal_cluster" x="368.5" y="2239.949" width="83" height="74.221"/>
+  <object id="250" name="crystal_cluster" x="1496" y="2226.535" width="98" height="87.635"/>
+ </objectgroup>
 </map>

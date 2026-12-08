@@ -32,8 +32,11 @@ public class AnimationComponent implements Disposable {
                          int frameWidth, int frameHeight,
                          float frameDuration, Animation.PlayMode mode) {
 
-        Texture sheet = new Texture(Gdx.files.internal(assetPath));
-        ownedTextures.add(sheet);
+        register(state, loadSheet(assetPath), frameWidth, frameHeight, frameDuration, mode);
+    }
+
+    void register(EnemyState state, Texture sheet, int frameWidth, int frameHeight,
+                  float frameDuration, Animation.PlayMode mode) {
 
 
         TextureRegion[][] grid = TextureRegion.split(sheet, frameWidth, frameHeight);
@@ -47,6 +50,20 @@ public class AnimationComponent implements Disposable {
 
         Animation<TextureRegion> animation = new Animation<>(frameDuration, frames, mode);
         animations.put(state, animation);
+    }
+
+    Texture loadSheet(String assetPath) {
+        return loadSheet(assetPath, false);
+    }
+
+    Texture loadSheet(String assetPath, boolean mipmaps) {
+        Texture sheet = new Texture(Gdx.files.internal(assetPath), mipmaps);
+        ownedTextures.add(sheet);
+        return sheet;
+    }
+
+    void register(EnemyState state, float frameDuration, Animation.PlayMode mode, TextureRegion... frames) {
+        animations.put(state, new Animation<>(frameDuration, new Array<>(frames), mode));
     }
 
 

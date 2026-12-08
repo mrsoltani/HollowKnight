@@ -75,6 +75,8 @@ public class PressurePlate {
     }
 
     public State getState() { return state; }
+    public float getDepth() { return depth; }
+    public float getTopY() { return bounds.y - depth + height; }
     public float getHoldTimeRemaining() { return Math.max(0f, HOLD_DURATION - holdTimer); }
     public String getGroupId() { return groupId; }
     public Rectangle getBounds() { return bounds; }

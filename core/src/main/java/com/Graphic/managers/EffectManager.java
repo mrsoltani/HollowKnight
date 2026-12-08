@@ -26,6 +26,7 @@ public class EffectManager {
         float extraForwardOffset;
         float extraOffsetY;
         boolean invertFlip;
+        boolean flipY;
     }
 
     private static class ActiveEffect {
@@ -36,7 +37,12 @@ public class EffectManager {
         float anchorX, anchorY;
         float stateTime;
         boolean facingRight;
+        boolean flipY;
     }
+
+    private static final float UP_SLASH_DROP = 200f;
+    private static final float UP_SLASH_LIFT = -40f;
+    private static final List<com.badlogic.gdx.graphics.Texture> fileTextures = new ArrayList<>();
 
     public static void init() {
         atlas = new TextureAtlas(Gdx.files.internal("effects/effects.atlas"));
@@ -51,6 +57,10 @@ public class EffectManager {
         register(EventBus.Event.PLAYER_ATTACK,       1f / 60f, 30f,   0f, false, "SlashEffect");
         register(EventBus.Event.PLAYER_ATTACK_ALT,   1f / 60f, 24f,   0f, false, "SlashEffectAlt");
         register(EventBus.Event.PLAYER_DOWN_SLASH,   1f / 20f,  0f, -120f, false, "DownSlashEffect");
+        if (!registerFiles(EventBus.Event.PLAYER_UP_SLASH, 1f / 18f, 0f, UP_SLASH_LIFT, "effects/upslash/UpSlashEffect_")) {
+            register(EventBus.Event.PLAYER_UP_SLASH,     1f / 20f,  0f, -UP_SLASH_DROP, false, "DownSlashEffect");
+            effectDefs.get(EventBus.Event.PLAYER_UP_SLASH).flipY = true;
+        }
 
 
 
@@ -65,6 +75,7 @@ public class EffectManager {
         EventBus.subscribe(EventBus.Event.PLAYER_ATTACK,       data -> spawn(EventBus.Event.PLAYER_ATTACK, data));
         EventBus.subscribe(EventBus.Event.PLAYER_ATTACK_ALT,   data -> spawn(EventBus.Event.PLAYER_ATTACK_ALT, data));
         EventBus.subscribe(EventBus.Event.PLAYER_DOWN_SLASH,   data -> spawn(EventBus.Event.PLAYER_DOWN_SLASH, data));
+        EventBus.subscribe(EventBus.Event.PLAYER_UP_SLASH,     data -> spawn(EventBus.Event.PLAYER_UP_SLASH, data));
 
         EventBus.subscribe(EventBus.Event.PLAYER_FIREBALL,     data -> spawn(EventBus.Event.PLAYER_FIREBALL, data));
         EventBus.subscribe(EventBus.Event.PLAYER_DEATH,        data -> spawn(EventBus.Event.PLAYER_DEATH, data));
@@ -90,6 +101,25 @@ public class EffectManager {
         }
     }
 
+    private static boolean registerFiles(EventBus.Event event, float frameDuration,
+                                         float extraForwardOffset, float extraOffsetY, String prefix) {
+        Array<TextureAtlas.AtlasRegion> frames = new Array<>();
+        for (int i = 0; ; i++) {
+            com.badlogic.gdx.files.FileHandle f = Gdx.files.internal(prefix + i + ".png");
+            if (!f.exists()) break;
+            com.badlogic.gdx.graphics.Texture t = new com.badlogic.gdx.graphics.Texture(f);
+            t.setFilter(com.badlogic.gdx.graphics.Texture.TextureFilter.Linear, com.badlogic.gdx.graphics.Texture.TextureFilter.Linear);
+            fileTextures.add(t);
+            frames.add(new TextureAtlas.AtlasRegion(t, 0, 0, t.getWidth(), t.getHeight()));
+        }
+        if (frames.size == 0) return false;
+        EffectDef def = effectDefs.computeIfAbsent(event, k -> new EffectDef());
+        def.extraForwardOffset = extraForwardOffset;
+        def.extraOffsetY = extraOffsetY;
+        def.variants.add(new Animation<>(frameDuration, frames, Animation.PlayMode.NORMAL));
+        return true;
+    }
+
     private static void spawn(EventBus.Event event, Object data) {
 
         if (!(data instanceof EffectSpawnData spawnData)) {
@@ -106,6 +136,7 @@ public class EffectManager {
         effect.extraForwardOffset = def.extraForwardOffset;
         effect.extraOffsetY       = def.extraOffsetY;
         effect.invertFlip         = def.invertFlip;
+        effect.flipY              = def.flipY;
         effect.anchorX            = spawnData.x();
         effect.anchorY            = spawnData.y();
         effect.facingRight        = spawnData.facingRight();
@@ -142,7 +173,11 @@ public class EffectManager {
             float baseX = e.anchorX - origW / 2f + offsetX + forward;
             float baseY = e.anchorY + frame.offsetY + e.extraOffsetY;
 
-            if (flip) {
+            if (e.flipY) {
+                baseY = 2f * e.anchorY - (baseY + packedH);
+                if (flip) batch.draw(frame, baseX + packedW, baseY + packedH, -packedW, -packedH);
+                else      batch.draw(frame, baseX, baseY + packedH, packedW, -packedH);
+            } else if (flip) {
                 batch.draw(frame, baseX + packedW, baseY, -packedW, packedH);
             } else {
                 batch.draw(frame, baseX, baseY, packedW, packedH);
@@ -152,6 +187,8 @@ public class EffectManager {
 
     public static void dispose() {
         if (atlas != null) atlas.dispose();
+        for (com.badlogic.gdx.graphics.Texture t : fileTextures) t.dispose();
+        fileTextures.clear();
         activeEffects.clear();
         effectDefs.clear();
     }

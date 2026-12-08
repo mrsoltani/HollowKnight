@@ -48,10 +48,12 @@ public class HealthSystem {
     }
 
     public void takeDamage(int amount) {
+        for (HealthMask m : masks) m.shake(6f, 0.35f);
         for (int i = 0; i < amount; i++) {
             int idx = currentHealth - 1;
             if (idx < 0) break;
             masks[idx].empty();
+            masks[idx].shake(16f, 0.5f);
             currentHealth--;
         }
     }
@@ -73,8 +75,10 @@ public class HealthSystem {
     }
 
     public void update(float delta) {
-        for (HealthMask mask : masks) {
-            mask.update(delta);
+        float beat = currentHealth == 1 ? com.Graphic.utils.Heartbeat.beat() : 0f;
+        for (int i = 0; i < masks.length; i++) {
+            masks[i].setTremble(i == 0 ? beat : 0f);
+            masks[i].update(delta);
         }
     }
 

@@ -73,6 +73,14 @@ public class SoulOrb {
     private float panY = EMPTY_PAN_Y;
 
     private float orbX, orbY;
+
+    private static final int CAST_COST = 33;
+    private static final float FULL_DISC_SCALE = 1.14f;
+    private static final Color SOUL_GLOW = new Color(0.82f, 0.92f, 1f, 1f);
+    private Texture glowTex, ringTex, fullDiscTex, fullArtTex;
+    private static final float FULL_ART_SCALE = 2.5f;
+    private float time, gainFlash, spendFlash, readyGlow, fullness;
+    private float rippleT = -1f, burstT = -1f;
     private float containerX, containerY, containerW, containerH;
 
     public SoulOrb() {
@@ -116,6 +124,66 @@ public class SoulOrb {
 
         computeHudPosition();
         computeContainerTransform();
+
+        glowTex = buildRadial(64, false);
+        ringTex = buildRadial(128, true);
+        fullDiscTex = buildFullDisc(256);
+        fullArtTex = new Texture(Gdx.files.internal("ui/soul/SoulOrb_Full.png"));
+        fullArtTex.setFilter(TextureFilter.Linear, TextureFilter.Linear);
+    }
+
+    private static float smooth(float t) { return t * t * (3f - 2f * t); }
+
+    private static Texture buildRadial(int size, boolean ring) {
+        Pixmap pm = new Pixmap(size, size, Format.RGBA8888);
+        pm.setBlending(Pixmap.Blending.None);
+        float c = (size - 1) / 2f;
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            float d = (float) Math.sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+            float a = ring ? MathUtils.clamp(1f - Math.abs(d - 0.9f) / 0.07f, 0f, 1f)
+                           : MathUtils.clamp(1f - d, 0f, 1f);
+            pm.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, a * a));
+        }
+        Texture t = new Texture(pm);
+        t.setFilter(TextureFilter.Linear, TextureFilter.Linear);
+        pm.dispose();
+        return t;
+    }
+
+    private static Texture buildFullDisc(int size) {
+        Pixmap pm = new Pixmap(size, size, Format.RGBA8888);
+        pm.setBlending(Pixmap.Blending.None);
+        float c = (size - 1) / 2f;
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            float dx = (x - c) / c, dy = (y - c) / c;
+            float d = (float) Math.sqrt(dx * dx + dy * dy);
+            if (d > 1f) { pm.drawPixel(x, y, 0); continue; }
+            float a = MathUtils.clamp((1f - d) * c, 0f, 1f);
+
+            float depth = smooth(MathUtils.clamp((d - 0.55f) / 0.45f, 0f, 1f));
+            float k = 1f - depth * 0.62f;
+            float r = k, g = k, b = k * 1.02f + depth * 0.04f;
+
+            float ring = smooth(MathUtils.clamp(1f - Math.abs(d - 0.87f) / 0.09f, 0f, 1f));
+            float facing = d > 0f ? (dx + dy) / (d * 1.4142f) : 0f;
+            float bevel = ring * facing;
+            if (bevel > 0f) { r += bevel * 0.22f; g += bevel * 0.23f; b += bevel * 0.26f; }
+            else            { r *= 1f + bevel * 0.3f; g *= 1f + bevel * 0.3f; b *= 1f + bevel * 0.3f; }
+
+            float hx = dx + 0.30f, hy = dy + 0.34f;
+            float spec = (float) Math.exp(-(hx * hx + hy * hy) / 0.025f) * 0.5f;
+            r += spec; g += spec; b += spec;
+
+            float outline = smooth(MathUtils.clamp((d - 0.94f) / 0.06f, 0f, 1f)) * 0.6f;
+            r *= 1f - outline; g *= 1f - outline; b *= 1f - outline;
+
+            pm.drawPixel(x, y, Color.rgba8888(MathUtils.clamp(r, 0f, 1f), MathUtils.clamp(g, 0f, 1f),
+                MathUtils.clamp(b, 0f, 1f), a));
+        }
+        Texture t = new Texture(pm);
+        t.setFilter(TextureFilter.Linear, TextureFilter.Linear);
+        pm.dispose();
+        return t;
     }
 
     private void computeHudPosition() {
@@ -225,6 +293,8 @@ public class SoulOrb {
         if (clamped == soul) return;
 
         AnimState newState = clamped > soul ? AnimState.GROWING : AnimState.SHRINKING;
+        if (clamped > soul) { gainFlash = 1f; rippleT = 0f; }
+        else if (soul - clamped >= 10) { spendFlash = 1f; burstT = 0f; }
         soul = clamped;
         animState = newState;
         animStateTime = 0f;
@@ -242,6 +312,14 @@ public class SoulOrb {
     public void update(float delta) {
         stateTime += delta;
         animStateTime += delta;
+        time += delta;
+        gainFlash = Math.max(0f, gainFlash - delta * 3f);
+        spendFlash = Math.max(0f, spendFlash - delta * 2.2f);
+        if (rippleT >= 0f && (rippleT += delta) > 0.6f) rippleT = -1f;
+        if (burstT >= 0f && (burstT += delta) > 0.7f) burstT = -1f;
+        float casts = soul / (float) CAST_COST;
+        readyGlow += ((casts >= 1f ? 0.45f + 0.18f * Math.min(3f, (int) casts) : 0f) - readyGlow) * Math.min(1f, delta * 4f);
+        fullness += ((soul >= MAX_SOUL ? 1f : 0f) - fullness) * Math.min(1f, delta * 5f);
 
         float t = soul / (float) MAX_SOUL;
         float targetPanY = MathUtils.lerp(EMPTY_PAN_Y, FULL_PAN_Y, t);
@@ -272,6 +350,31 @@ public class SoulOrb {
         }
 
         batch.setShader(null);
+        float cx = orbX + MASK_CENTER_X * DISPLAY_SIZE, cy = orbY + (1f - MASK_CENTER_Y) * DISPLAY_SIZE;
+        float r = MASK_RADIUS * DISPLAY_SIZE;
+        boolean full = soul >= MAX_SOUL;
+
+        if (readyGlow > 0.01f) {
+            float breathe = full ? 0.8f + 0.2f * MathUtils.sin(time * 3f) : 0.9f + 0.1f * MathUtils.sin(time * 1.6f);
+            float hs = r * (full ? 3.4f : 3f);
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            batch.setColor(SOUL_GLOW.r, SOUL_GLOW.g, SOUL_GLOW.b, 0.32f * readyGlow * breathe);
+            batch.draw(glowTex, cx - hs, cy - hs, hs * 2f, hs * 2f);
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
+            batch.setColor(Color.WHITE);
+        }
+        if (fullness > 0.01f) {
+            float beat = heartbeat();
+            float hs = r * (1.55f + 0.35f * beat);
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            batch.setColor(1f, 0.97f, 0.98f, (0.30f + 0.45f * beat) * fullness);
+            batch.draw(glowTex, cx - hs, cy - hs, hs * 2f, hs * 2f);
+            float hs2 = r * (2.0f + 0.6f * beat);
+            batch.setColor(1f, 0.97f, 0.98f, 0.14f * beat * fullness);
+            batch.draw(glowTex, cx - hs2, cy - hs2, hs2 * 2f, hs2 * 2f);
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
+            batch.setColor(Color.WHITE);
+        }
         batch.draw(containerTexture, containerX, containerY, containerW, containerH);
 
         batch.setShader(circleMaskShader);
@@ -305,9 +408,56 @@ public class SoulOrb {
                 : maskScreenCenterY - faceHeight + FACE_OFFSET_Y;
 
             batch.draw(fullSoulBottomHalf, faceX, faceY, faceDiameter, faceHeight);
+
+            if (fullness > 0.01f) {
+                float ds = r * FULL_ART_SCALE * (1f + 0.035f * heartbeat());
+                float hgt = ds * fullArtTex.getHeight() / (float) fullArtTex.getWidth();
+                batch.setColor(1f, 1f, 1f, fullness);
+                batch.draw(fullArtTex, cx - ds / 2f, cy - hgt / 2f, ds, hgt);
+                batch.setColor(Color.WHITE);
+            }
         }
 
         batch.setShader(null);
+        renderFeedback(batch, cx, cy, r, full);
+    }
+
+    private float heartbeat() {
+        float t = (time % 0.85f) / 0.85f;
+        float lub = MathUtils.clamp(1f - Math.abs(t - 0.08f) / 0.08f, 0f, 1f);
+        float dub = MathUtils.clamp(1f - Math.abs(t - 0.28f) / 0.09f, 0f, 1f) * 0.7f;
+        float k = Math.max(lub, dub);
+        return k * k * (3f - 2f * k);
+    }
+
+    private void renderFeedback(SpriteBatch batch, float cx, float cy, float r, boolean full) {
+        batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+        if (gainFlash > 0f) {
+            batch.setColor(1f, 1f, 1f, 0.35f * gainFlash);
+            batch.draw(glowTex, cx - r * 1.1f, cy - r * 1.1f, r * 2.2f, r * 2.2f);
+        }
+        if (rippleT >= 0f) {
+            float k = rippleT / 0.6f, s = r * (1.05f + 0.55f * k);
+            batch.setColor(SOUL_GLOW.r, SOUL_GLOW.g, SOUL_GLOW.b, 0.7f * (1f - k) * (1f - k));
+            batch.draw(ringTex, cx - s, cy - s, s * 2f, s * 2f);
+        }
+        if (burstT >= 0f) {
+            float k = burstT / 0.7f, s = r * (1f + 1.4f * k);
+            batch.setColor(1f, 1f, 1f, 0.9f * (1f - k) * (1f - k));
+            batch.draw(ringTex, cx - s, cy - s, s * 2f, s * 2f);
+            batch.setColor(SOUL_GLOW.r, SOUL_GLOW.g, SOUL_GLOW.b, 0.5f * spendFlash);
+            batch.draw(glowTex, cx - r * 1.6f, cy - r * 1.6f, r * 3.2f, r * 3.2f);
+        }
+        if (fullness > 0.01f) {
+            float br = 0.8f + 0.2f * MathUtils.sin(time * 2.4f);
+            float beat = heartbeat();
+            float rs = r * (1.14f + 0.10f * beat);
+            batch.setColor(1f, 1f, 1f, (0.10f + 0.40f * beat) * fullness);
+            batch.draw(ringTex, cx - rs, cy - rs, rs * 2f, rs * 2f);
+        }
+        batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        batch.setColor(Color.WHITE);
     }
 
     public void dispose() {
@@ -317,5 +467,9 @@ public class SoulOrb {
         if (circleMaskShader != null) circleMaskShader.dispose();
         if (rectPatchShader != null) rectPatchShader.dispose();
         if (whiteTexture != null) whiteTexture.dispose();
+        if (glowTex != null) glowTex.dispose();
+        if (ringTex != null) ringTex.dispose();
+        if (fullDiscTex != null) fullDiscTex.dispose();
+        if (fullArtTex != null) fullArtTex.dispose();
     }
 }

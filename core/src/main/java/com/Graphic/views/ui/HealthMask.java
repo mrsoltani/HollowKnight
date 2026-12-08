@@ -15,6 +15,11 @@ public class HealthMask {
 
     private float x, y;
 
+    private float shakeTimer, shakeDuration, shakeAmp;
+    private float offX, offY;
+    private float tremble;
+    private float breakDrop;
+
     public HealthMask(HealthMaskAssets assets, float displayHeight) {
         this.assets = assets;
         this.displayHeight = displayHeight;
@@ -43,7 +48,16 @@ public class HealthMask {
         if (state == State.EMPTY || state == State.BREAKING) return;
         state = State.BREAKING;
         stateTime = 0f;
+        breakDrop = 0f;
     }
+
+    public void shake(float amplitude, float duration) {
+        shakeAmp = Math.max(shakeAmp * (shakeTimer > 0f ? 1f : 0f), amplitude);
+        shakeDuration = Math.max(duration, 0.0001f);
+        shakeTimer = duration;
+    }
+
+    public void setTremble(float tremble) { this.tremble = tremble; }
 
     public void setFilledInstant(boolean filled) {
         state = filled ? State.COMPLETE : State.EMPTY;
@@ -52,6 +66,22 @@ public class HealthMask {
 
     public void update(float delta) {
         stateTime += delta;
+
+        offX = offY = 0f;
+        if (shakeTimer > 0f) {
+            shakeTimer = Math.max(0f, shakeTimer - delta);
+            float k = shakeTimer / shakeDuration;
+            float a = shakeAmp * k * k;
+            offX += com.badlogic.gdx.math.MathUtils.random(-a, a);
+            offY += com.badlogic.gdx.math.MathUtils.random(-a, a) * 0.6f;
+        }
+        if (tremble > 0f) {
+            float a = 3.5f * tremble;
+            offX += com.badlogic.gdx.math.MathUtils.random(-a, a);
+            offY += com.badlogic.gdx.math.MathUtils.random(-a, a);
+        }
+        if (state == State.BREAKING) breakDrop += delta * 60f;
+        else breakDrop = Math.max(0f, breakDrop - delta * 200f);
         if (state == State.FILLING && assets.refillAnimation.isAnimationFinished(stateTime)) {
             state = State.COMPLETE;
             stateTime = 0f;
@@ -79,12 +109,21 @@ public class HealthMask {
                 break;
         }
 
-        float scale = displayHeight / assets.originalHeight;
-        float drawX = x + region.offsetX * scale;
-        float drawY = y + region.offsetY * scale;
+        float pop = 1f + 0.08f * tremble;
+        float scale = displayHeight / assets.originalHeight * pop;
+        float cx = x + getDisplayWidth() / 2f;
+        float cy = y + displayHeight / 2f;
+        float drawX = cx + (region.offsetX - assets.originalWidth / 2f) * scale + offX;
+        float drawY = cy + (region.offsetY - assets.originalHeight / 2f) * scale + offY - breakDrop;
         float drawW = region.packedWidth * scale;
         float drawH = region.packedHeight * scale;
 
-        batch.draw(region, drawX, drawY, drawW, drawH);
+        if (tremble > 0f) {
+            batch.setColor(1f, 1f - 0.35f * tremble, 1f - 0.35f * tremble, 1f);
+            batch.draw(region, drawX, drawY, drawW, drawH);
+            batch.setColor(1f, 1f, 1f, 1f);
+        } else {
+            batch.draw(region, drawX, drawY, drawW, drawH);
+        }
     }
 }

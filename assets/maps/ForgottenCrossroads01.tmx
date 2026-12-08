@@ -1789,7 +1789,7 @@
   </object>
   <object id="188" x="1974" y="2886">
    <properties>
-    <property name="type" value="crystal crawler"/>
+    <property name="type" value="cavehopper"/>
    </properties>
    <point/>
   </object>

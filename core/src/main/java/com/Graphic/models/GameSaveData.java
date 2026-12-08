@@ -18,6 +18,11 @@ public class GameSaveData {
     public CharmId equippedCharm1;
     public CharmId equippedCharm2;
     public CharmId equippedCharm3;
+    public CharmId equippedCharm4 = CharmId.NONE;
+    public CharmId equippedCharm5 = CharmId.NONE;
+
+    public boolean wardenNotch;
+    public boolean crownNotch;
 
     public GameSaveData(int slotId) {
         this.slotId = slotId;
@@ -59,7 +64,7 @@ public class GameSaveData {
         this.equippedCharm3 = parseCharmId(equippedCharm3Str);
     }
 
-    private static CharmId parseCharmId(String value) {
+    public static CharmId parseCharmId(String value) {
         try {
             return CharmId.valueOf(value);
         } catch (Exception e) {

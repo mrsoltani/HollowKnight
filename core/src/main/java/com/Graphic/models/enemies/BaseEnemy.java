@@ -422,6 +422,14 @@ public abstract class BaseEnemy implements EnemyAI, Damageable {
         return bounds;
     }
 
+    public boolean attackHits(Rectangle target) {
+        return false;
+    }
+
+    public boolean dealsContactDamage() {
+        return getContactDamage() > 0f;
+    }
+
 
     @Override
     public Rectangle getBounds() {

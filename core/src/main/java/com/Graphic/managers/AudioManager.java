@@ -12,6 +12,7 @@ import java.util.Map;
 public class AudioManager {
 
     private static final String PREFS_NAME = "audio_settings";
+    private static final String LANCER_SFX = "audio/sfx/enemies/winged lancer/";
     private static Preferences prefs;
 
 
@@ -31,8 +32,17 @@ public class AudioManager {
 
     private static boolean isFading     = false;
     private static float   fadeTimer    = 0f;
-    private static float   fadeDuration = 2.0f;
-    private static Music   fadingOutMusic;
+    private static final float OUT_DIP_TIME  = 8.0f;
+    private static final float OUT_DIP_LEVEL = 0.20f;
+    private static final float OUT_TAIL_TIME = 12.0f;
+    private static final float FADE_IN_DELAY = 1.8f;
+    private static final float FADE_IN_TIME  = 8.0f;
+    private static final java.util.Map<String, Float> QUICK_ENTRY = java.util.Map.of("false knight", 1.0f, "warden", 1.5f);
+    private static final java.util.Map<String, Float> QUICK_EXIT = java.util.Map.of("warden", 2.0f);
+    private static float fadeInDelay = FADE_IN_DELAY, fadeInTime = FADE_IN_TIME;
+    private static final Map<Music, float[]> outState = new HashMap<>();
+    private static final java.util.List<Music> fadingOuts = new java.util.ArrayList<>();
+    private static final Map<Music, Float> musicLevel = new HashMap<>();
     private static Music   fadingInMusic;
     private static String  pendingMusicKey = "";
 
@@ -43,6 +53,9 @@ public class AudioManager {
     }
     private static final Map<String, ChannelState> channels = new HashMap<>();
     private static boolean bossEventsSubscribed = false;
+    private static int lastLancerVoice;
+    private static int lastLancerSwing;
+    private static int lancerChargesUntilLongCall = 6;
 
 
 
@@ -63,6 +76,15 @@ public class AudioManager {
         loadMusic("menu",                 "audio/music/Menu.mp3");
         loadMusic("false knight",         "audio/music/Boss.mp3");
         loadMusic("forgotten crossroads", "audio/music/Forgotten Crossroads.mp3");
+        loadMusic("forgotten crossroads 2", "audio/music/Forgotten Crossroads 2.mp3");
+        loadMusic("secret room",          "audio/music/Secret Room.mp3");
+        loadMusic("warden",               "audio/music/Galien.mp3");
+        for (String k : CROSSROADS_TRACKS) {
+            Music m = musicMap.get(k);
+            if (m == null) continue;
+            m.setLooping(false);
+            m.setOnCompletionListener(done -> onCrossroadsTrackEnded(k));
+        }
         loadMusic("crystal peak",         "audio/music/Crystal Peak.mp3");
         loadMusic("end screen",         "audio/music/Sealed Vessel.mp3");
 
@@ -148,6 +170,18 @@ public class AudioManager {
         loadSFX("mosquito_attack", "audio/sfx/enemies/crystal hunter/Crystal Flyer Shoot.mp3");
         loadSFX("crystal_laser_prepare", "audio/sfx/enemies/Mines Pink Laser Prepare.mp3");
         loadSFX("crystal_laser_loop", "audio/sfx/enemies/Mines Pink Laser Loop.mp3");
+        loadSFX("cave_hopper_windup", "audio/sfx/enemies/Cave Hopper Windup.wav");
+        loadSFX("ceiling_skitterer_windup", "audio/sfx/enemies/Ceiling Skitterer Windup.wav");
+        loadSFX("winged_lancer_windup", LANCER_SFX + "ruin_flying_sentry_prepare.wav");
+        loadSFX("winged_lancer_startle", LANCER_SFX + "Ruins_Flying_Sentry_startle_01.wav");
+        loadSFX("winged_lancer_death_1", LANCER_SFX + "Ruins_Flying_Sentry_death_01.wav");
+        loadSFX("winged_lancer_death_2", LANCER_SFX + "Ruins_Flying_Sentry_death_02.wav");
+        for (int take = 1; take <= 4; take++) {
+            loadSFX("winged_lancer_voice_" + take, LANCER_SFX + "Ruins_Flying_Sentry_attack_0" + take + ".wav");
+        }
+        for (int take = 1; take <= 3; take++) {
+            loadSFX("winged_lancer_swing_" + take, LANCER_SFX + "ruin_sentry_sword_" + take + ".wav");
+        }
 
 
         loadSFX("fk_attack_1", "audio/sfx/false knight/False Knight Attack New 01.mp3");
@@ -170,6 +204,16 @@ public class AudioManager {
         loadSFX("fk_hit_2",             "audio/sfx/false knight/Fknight Hit 02.mp3");
         loadSFX("fk_rage",              "audio/sfx/false knight/Fknight Rage.mp3");
 
+        loadSFX("warden_battle_cry", "audio/sfx/drifting warden/Galien_battle_cry.wav");
+        loadSFX("warden_attack_1",   "audio/sfx/drifting warden/Galien_attack_01.wav");
+        loadSFX("warden_attack_2",   "audio/sfx/drifting warden/Galien_attack_02.wav");
+        loadSFX("warden_attack_3",   "audio/sfx/drifting warden/Galien_attack_03.wav");
+        loadSFX("warden_attack_4",   "audio/sfx/drifting warden/Galien_attack_04.wav");
+        loadSFX("warden_death",      "audio/sfx/drifting warden/Galien_death.wav");
+        loadSFX("warden_gather",     "audio/sfx/drifting warden/warden_gather.wav");
+        loadSFX("warden_shatter",    "audio/sfx/drifting warden/warden_shatter.wav");
+        loadSFX("quote_card_hit",    "audio/sfx/ui/quote_card_hit.wav");
+
 
         loadSFX("puzzle_challenge_start",              "audio/sfx/area/Button.mp3");
         loadSFX("puzzle_challenge_solved",              "audio/sfx/area/Success.mp3");
@@ -179,9 +223,12 @@ public class AudioManager {
     private static void subscribeToAreaEvents() {
 
         EventBus.subscribe(EventBus.Event.ENTER_MENU, e -> fadeToMusic("menu"));
-        EventBus.subscribe(EventBus.Event.ENTER_CROSSROADS, e -> fadeToMusic("forgotten crossroads"));
+        EventBus.subscribe(EventBus.Event.ENTER_CROSSROADS, e -> {
+            if ("CROSSROADS_04".equals(e)) fadeToMusic("secret room");
+            else playCrossroads();
+        });
         EventBus.subscribe(EventBus.Event.ENTER_CRYSTAL_PEAK, e -> fadeToMusic("crystal peak"));
-        EventBus.subscribe(EventBus.Event.ENTER_BOSS, e -> fadeToMusic("false knight"));
+        EventBus.subscribe(EventBus.Event.ENTER_BOSS, e -> fadeToMusic("warden".equals(e) ? "warden" : "false knight"));
         EventBus.subscribe(EventBus.Event.ENTER_END, e -> fadeToMusic("end screen"));
 
     }
@@ -191,7 +238,7 @@ public class AudioManager {
         EventBus.subscribe(EventBus.Event.MENU_SELECT,   e -> playSFX("ui_select"));
 
         EventBus.subscribe(EventBus.Event.PLAYER_WALK, e -> playChannelSFX("footsteps", 0.9f, 1.1f, 0.45f, "hero_walk"));
-        EventBus.subscribe(EventBus.Event.PLAYER_RUN, e -> playChannelSFX("footsteps", 0.92f, 1.08f, 0.45f, "hero_run"));
+        EventBus.subscribe(EventBus.Event.PLAYER_RUN, e -> loopChannelSFX("footsteps", 0.45f, "hero_run"));
         EventBus.subscribe(EventBus.Event.PLAYER_STOP_WALK, e -> stopChannel("footsteps"));
         EventBus.subscribe(EventBus.Event.PLAYER_JUMP,        e -> playSFX("hero_jump"));
         EventBus.subscribe(EventBus.Event.PLAYER_DOUBLE_JUMP, e -> playSFX("hero_wings"));
@@ -207,6 +254,7 @@ public class AudioManager {
         EventBus.subscribe(EventBus.Event.PLAYER_ATTACK,       e -> playPitchedSFX(0.9f, 1.1f, "hero_slash"));
         EventBus.subscribe(EventBus.Event.PLAYER_ATTACK_ALT,   e -> playPitchedSFX(0.9f, 1.1f, "hero_slash_alt"));
         EventBus.subscribe(EventBus.Event.PLAYER_DOWN_SLASH,   e -> playPitchedSFX(0.9f, 1.1f, "hero_down_slash"));
+        EventBus.subscribe(EventBus.Event.PLAYER_UP_SLASH,     e -> playPitchedSFX(1.0f, 1.2f, "hero_down_slash"));
 
         EventBus.subscribe(EventBus.Event.PLAYER_HIT_WALL,     e -> playRandomSFX("sword_hit_wall_1", "sword_hit_wall_2", "sword_hit_wall_3", "sword_hit_wall_4"));
 
@@ -230,6 +278,20 @@ public class AudioManager {
             e -> playChannelSFX("crystal_laser", 0.98f, 1.02f, 0.75f, "crystal_laser_loop"));
         EventBus.subscribe(EventBus.Event.ENEMY_CRYSTAL_LASER_STOP,
             e -> stopChannel("crystal_laser"));
+        EventBus.subscribe(EventBus.Event.CAVE_HOPPER_WINDUP, e -> playSFX("cave_hopper_windup", 0.75f));
+        EventBus.subscribe(EventBus.Event.CEILING_SKITTERER_WINDUP,
+            e -> playPitchedSFX(0.96f, 1.06f, 0.55f, "ceiling_skitterer_windup"));
+        EventBus.subscribe(EventBus.Event.WINGED_LANCER_WINDUP, e -> {
+            float pitch = Boolean.TRUE.equals(e) ? 0.91f : 1.04f;
+            playPitchedSFX(pitch - 0.035f, pitch + 0.035f, 0.72f, "winged_lancer_windup");
+        });
+        EventBus.subscribe(EventBus.Event.WINGED_LANCER_OPENING_WINDUP, e -> {
+            lancerChargesUntilLongCall = 6;
+            playSFX("winged_lancer_startle");
+        });
+        EventBus.subscribe(EventBus.Event.WINGED_LANCER_CHARGE, e -> playLancerCharge(Boolean.TRUE.equals(e)));
+        EventBus.subscribe(EventBus.Event.WINGED_LANCER_OPENING_CHARGE,
+            e -> playLancerSwing(Boolean.TRUE.equals(e)));
         EventBus.subscribe(EventBus.Event.PLAYER_SOUL_GAIN, e -> playRandomSFX("soul_1", "soul_2", "soul_3", "soul_4"));
 
         EventBus.subscribe(EventBus.Event.PUZZLE_CHALLENGE_START,e -> playSFX("puzzle_challenge_start"));
@@ -238,9 +300,34 @@ public class AudioManager {
 
 
     }
+
+    private static void playLancerCharge(boolean dive) {
+        if (!sfxEnabled) return;
+        if (--lancerChargesUntilLongCall == 0) {
+            playPitchedSFX(0.98f, 1.02f, 0.72f, "winged_lancer_voice_1");
+            lancerChargesUntilLongCall = MathUtils.random(6, 10);
+        } else {
+            lastLancerVoice = (lastLancerVoice + MathUtils.random(1, 2)) % 3;
+            float voiceGain = MathUtils.random(0.50f, 0.63f);
+            playPitchedSFX(0.96f, 1.04f, voiceGain, "winged_lancer_voice_" + (lastLancerVoice + 2));
+        }
+        playLancerSwing(dive);
+    }
+
+    private static void playLancerSwing(boolean dive) {
+        if (!sfxEnabled) return;
+        lastLancerSwing = (lastLancerSwing + MathUtils.random(1, 2)) % 3;
+        float swingPitch = dive ? 0.94f : 1.04f;
+        playPitchedSFX(swingPitch - 0.04f, swingPitch + 0.04f, 0.7f,
+            "winged_lancer_swing_" + (lastLancerSwing + 1));
+    }
+
     private static void playEnemyDeath(Object data) {
         String type = data == null ? "" : data.toString().toLowerCase();
         switch (type) {
+            case "wingedlancer":
+                playSFX(MathUtils.randomBoolean() ? "winged_lancer_death_1" : "winged_lancer_death_2", 0.75f);
+                break;
             case "crystalcrawler":
             case "crystalguardian":
                 playRandomSFX("crystal_break_1", "crystal_break_2");
@@ -254,9 +341,9 @@ public class AudioManager {
     private static void playEnemyGroundStep(Object data) {
         String type = data == null ? "" : data.toString().toLowerCase();
         if ("huskhornhead".equals(type)) {
-            playPitchedSFX(0.82f, 0.92f, 0.18f, "enemy_ground_step");
+            playChannelSFX("enemy_steps", 0.82f, 0.92f, 0.16f, "enemy_ground_step");
         } else if ("crystalguardian".equals(type) || "crystalcrawler".equals(type)) {
-            playPitchedSFX(1.05f, 1.16f, 0.14f, "enemy_ground_step");
+            playChannelSFX("enemy_steps", 1.05f, 1.16f, 0.12f, "enemy_ground_step");
         }
     }
 
@@ -287,6 +374,11 @@ public class AudioManager {
         EventBus.subscribe(EventBus.Event.FALSE_KNIGHT_RAGE,         e -> playSFX("fk_rage"));
 
         EventBus.subscribe(EventBus.Event.FALSE_KNIGHT_DEATH, e -> playSFX("fk_death"));
+
+        EventBus.subscribe(EventBus.Event.WARDEN_BATTLE_CRY, e -> playSFX("warden_battle_cry"));
+        EventBus.subscribe(EventBus.Event.WARDEN_ATTACK,
+            e -> playRandomSFX("warden_attack_1", "warden_attack_2", "warden_attack_3", "warden_attack_4"));
+        EventBus.subscribe(EventBus.Event.WARDEN_DEATH, e -> playSFX("warden_death"));
     }
 
 
@@ -351,6 +443,21 @@ public class AudioManager {
         }
     }
 
+    public static void loopChannelSFX(String channel, float volumeScale, String name) {
+        if (!sfxEnabled) return;
+        Sound s = sounds.get(name);
+        if (s == null) return;
+        ChannelState prev = channels.get(channel);
+        if (prev != null) {
+            if (prev.sound == s) return;
+            prev.sound.stop(prev.id);
+        }
+        ChannelState st = new ChannelState();
+        st.sound = s;
+        st.id = s.loop(masterVolume * volumeScale, 1f, 0f);
+        channels.put(channel, st);
+    }
+
     public static void stopChannel(String channel) {
         ChannelState prev = channels.get(channel);
         if (prev != null) {
@@ -363,6 +470,11 @@ public class AudioManager {
         if (keyMatchesCurrent(name) && !isFading) return;
 
 
+        if (fadingInMusic != null) fadingInMusic.stop();
+        for (Music m : fadingOuts) m.stop();
+        fadingOuts.clear();
+        musicLevel.clear();
+        outState.clear();
         if (isFading) clearFades();
         if (currentMusic != null) currentMusic.stop();
 
@@ -387,62 +499,106 @@ public class AudioManager {
             return;
         }
 
+        if (isFading && fadingInMusic != null && fadingInMusic != nextTrack && !fadingOuts.contains(fadingInMusic))
+            fadingOuts.add(fadingInMusic);
+        if (currentMusic != null && currentMusic != nextTrack && currentMusic.isPlaying() && !fadingOuts.contains(currentMusic))
+            fadingOuts.add(currentMusic);
+        Float quick = QUICK_ENTRY.get(name);
+        fadeInDelay = quick != null ? 0f : FADE_IN_DELAY;
+        fadeInTime  = quick != null ? quick : FADE_IN_TIME;
+        float outSpeed = quick != null ? (OUT_DIP_TIME + OUT_TAIL_TIME) / quick : 1f;
+        for (Music m : fadingOuts) {
+            float[] st = outState.get(m);
+            float speed = outSpeed;
+            for (java.util.Map.Entry<String, Float> e : QUICK_EXIT.entrySet())
+                if (musicMap.get(e.getKey()) == m) speed = Math.max(speed, (OUT_DIP_TIME + OUT_TAIL_TIME) / e.getValue());
+            if (st == null) outState.put(m, new float[] { 0f, gain(level(m)), speed });
+            else if (speed > st[2]) {
+                float now = st[1] * outCurve(st[0]);
+                st[0] = 0f; st[1] = now; st[2] = speed;
+            }
+        }
+        if (fadingOuts.remove(nextTrack)) {
+            float[] st = outState.remove(nextTrack);
+            if (st != null) musicLevel.put(nextTrack, levelForGain(st[1] * outCurve(st[0])));
+        }
+
         pendingMusicKey = name;
         isFading = true;
         fadeTimer = 0f;
-
-
-        if (currentMusic != null && currentMusic.isPlaying()) {
-            fadingOutMusic = currentMusic;
-        } else if (fadingInMusic != null) {
-
-            fadingOutMusic = fadingInMusic;
-        } else {
-            fadingOutMusic = null;
-        }
-
         fadingInMusic = nextTrack;
 
-        if (musicEnabled) {
-            fadingInMusic.setVolume(0f);
-            fadingInMusic.play();
+        if (musicEnabled && !nextTrack.isPlaying()) {
+            musicLevel.put(nextTrack, 0f);
+            nextTrack.setVolume(0f);
+            nextTrack.play();
         }
     }
 
     public static void update(float delta) {
-
-        if (!isFading) return;
-
-        fadeTimer += delta;
-
-
-        float progress = MathUtils.clamp(fadeTimer / fadeDuration, 0f, 1f);
         float maxVol = masterVolume * musicVolume;
 
-
-        if (fadingOutMusic != null) {
-            fadingOutMusic.setVolume(maxVol * (1f - progress));
-        }
-
-        if (fadingInMusic != null && musicEnabled) {
-            fadingInMusic.setVolume(maxVol * progress);
-        }
-
-
-        if (progress >= 1f) {
-            if (fadingOutMusic != null) {
-                fadingOutMusic.stop();
+        for (int i = fadingOuts.size() - 1; i >= 0; i--) {
+            Music m = fadingOuts.get(i);
+            float[] st = outState.get(m);
+            if (st == null) { st = new float[] { 0f, gain(level(m)), 1f }; outState.put(m, st); }
+            st[0] += delta * st[2];
+            float g = st[1] * outCurve(st[0]);
+            if (st[0] >= OUT_DIP_TIME + OUT_TAIL_TIME) {
+                m.stop();
+                fadingOuts.remove(i);
+                musicLevel.remove(m);
+                outState.remove(m);
+            } else {
+                m.setVolume(maxVol * g);
             }
-
-
-            currentMusic = fadingInMusic;
-            currentMusicKey = pendingMusicKey;
-            clearFades();
         }
+
+        if (!isFading) return;
+        fadeTimer += delta;
+        if (fadingInMusic != null && musicEnabled) {
+            if (fadeTimer < fadeInDelay && !fadingOuts.isEmpty()) return;
+            float v = Math.min(1f, level(fadingInMusic) + delta / fadeInTime);
+            musicLevel.put(fadingInMusic, v);
+            fadingInMusic.setVolume(maxVol * gain(v));
+            if (v < 1f) return;
+        }
+        currentMusic = fadingInMusic;
+        currentMusicKey = pendingMusicKey;
+        clearFades();
+    }
+
+    private static float gain(float level) {
+        float s = level * level * (3f - 2f * level);
+        return s * s;
+    }
+
+    private static float outCurve(float t) {
+        if (t < OUT_DIP_TIME) {
+            float k = t / OUT_DIP_TIME;
+            k = k * k * (3f - 2f * k);
+            return MathUtils.lerp(1f, OUT_DIP_LEVEL, k);
+        }
+        float k = Math.min(1f, (t - OUT_DIP_TIME) / OUT_TAIL_TIME);
+        k = k * k * (3f - 2f * k);
+        return MathUtils.lerp(OUT_DIP_LEVEL, 0f, k);
+    }
+
+    private static float levelForGain(float g) {
+        float lo = 0f, hi = 1f;
+        for (int i = 0; i < 20; i++) {
+            float mid = (lo + hi) / 2f;
+            if (gain(mid) < g) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2f;
+    }
+
+    private static float level(Music m) {
+        Float v = musicLevel.get(m);
+        return v == null ? 1f : v;
     }
 
     private static void clearFades() {
-        fadingOutMusic = null;
         fadingInMusic = null;
         pendingMusicKey = "";
         isFading = false;
@@ -451,11 +607,33 @@ public class AudioManager {
 
     public static void stopMusic() {
         if (currentMusic != null) currentMusic.stop();
-        if (fadingOutMusic != null) fadingOutMusic.stop();
         if (fadingInMusic != null) fadingInMusic.stop();
+        for (Music m : fadingOuts) m.stop();
+        fadingOuts.clear();
+        musicLevel.clear();
+        outState.clear();
 
         currentMusicKey = "";
         clearFades();
+    }
+
+
+    private static final String[] CROSSROADS_TRACKS = { "forgotten crossroads", "forgotten crossroads 2" };
+
+    private static void playCrossroads() {
+        for (String k : CROSSROADS_TRACKS) {
+            if (isFading ? k.equals(pendingMusicKey) : k.equals(currentMusicKey)) return;
+        }
+        fadeToMusic(CROSSROADS_TRACKS[MathUtils.random(CROSSROADS_TRACKS.length - 1)]);
+    }
+
+    private static void onCrossroadsTrackEnded(String key) {
+        if (!key.equals(currentMusicKey) || isFading) return;
+        String next = key;
+        if (MathUtils.random() < 0.65f) next = key.equals(CROSSROADS_TRACKS[0]) ? CROSSROADS_TRACKS[1] : CROSSROADS_TRACKS[0];
+        currentMusicKey = "";
+        currentMusic = null;
+        fadeToMusic(next);
     }
 
     private static boolean keyMatchesCurrent(String incomingKey) {
@@ -519,7 +697,9 @@ public class AudioManager {
 
         if (!enabled && isFading) {
             if (fadingInMusic != null) fadingInMusic.pause();
-            if (fadingOutMusic != null) fadingOutMusic.pause();
+            for (Music m : fadingOuts) m.stop();
+            fadingOuts.clear();
+            outState.clear();
         }
         save();
     }

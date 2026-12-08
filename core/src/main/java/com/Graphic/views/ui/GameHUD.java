@@ -27,8 +27,15 @@ public class GameHUD {
     private boolean showingCharmCutscene = false;
     private float charmCutsceneAlpha = 0f;
     private float charmCutsceneTimer = 0f;
-    private static final float FLASH_HOLD_DURATION =5f;
-    private static final float FADE_OUT_SPEED = 0.5f;
+    private static final float CARD_BLOOM_IN    = 0.55f;
+    private static final float CARD_QUOTE_START = 0.65f;
+    private static final float CARD_LETTER_STEP = 0.04f;
+    private static final float CARD_LETTER_FADE = 0.5f;
+    private static final float CARD_HOLD_END    = 5.2f;
+    private static final float CARD_TEXT_OUT    = 0.6f;
+    private static final float CARD_WHITE_OUT   = 1.4f;
+    private Texture cardBloom;
+    private final GlyphLayout cardLayout = new GlyphLayout();
 
     private boolean showingEndScreen = false;
     private float endScreenTimer = 0f;
@@ -58,12 +65,14 @@ public class GameHUD {
 
         if (showingCharmCutscene) {
             charmCutsceneTimer += delta;
-            if (charmCutsceneTimer > FLASH_HOLD_DURATION) {
-                charmCutsceneAlpha -= delta * FADE_OUT_SPEED;
-                if (charmCutsceneAlpha <= 0f) {
-                    charmCutsceneAlpha = 0f;
-                    showingCharmCutscene = false;
-                }
+            float t = charmCutsceneTimer;
+            float outStart = CARD_HOLD_END + CARD_TEXT_OUT * 0.6f;
+            if (t < CARD_BLOOM_IN) charmCutsceneAlpha = smooth(t / CARD_BLOOM_IN);
+            else if (t < outStart) charmCutsceneAlpha = 1f;
+            else charmCutsceneAlpha = 1f - smooth((t - outStart) / CARD_WHITE_OUT);
+            if (t >= outStart + CARD_WHITE_OUT) {
+                charmCutsceneAlpha = 0f;
+                showingCharmCutscene = false;
             }
         }
 
@@ -90,15 +99,25 @@ public class GameHUD {
         triggerCharmCutscene("no cost too great", null);
     }
 
+    public void showQuoteCutscene(String quote, String subtitle) {
+        triggerCharmCutscene(quote, subtitle);
+    }
+
     public void triggerCharmUnlockCutscene(String quote, String charmName) {
         triggerCharmCutscene(quote, charmName + " unlocked");
     }
     private void triggerCharmCutscene(String quote, String subtitle) {
         showingCharmCutscene = true;
-        charmCutsceneAlpha = 1f;
+        com.Graphic.managers.AudioManager.playSFX("quote_card_hit");
+        charmCutsceneAlpha = 0f;
         charmCutsceneTimer = 0f;
         cutsceneQuoteText = quote;
         cutsceneSubtitleText = subtitle;
+    }
+
+    public boolean isCardOpaque() {
+        return showingCharmCutscene && charmCutsceneTimer > CARD_BLOOM_IN + 0.35f
+            && charmCutsceneTimer < CARD_HOLD_END;
     }
 
     public void resetEndScreen() {
@@ -159,38 +178,137 @@ public class GameHUD {
         batch.end();
     }
 
+    private static float smooth(float x) {
+        x = MathUtils.clamp(x, 0f, 1f);
+        return x * x * (3f - 2f * x);
+    }
+
+    private Texture cardBloom() {
+        if (cardBloom == null) {
+            int n = 128;
+            com.badlogic.gdx.graphics.Pixmap pm = new com.badlogic.gdx.graphics.Pixmap(n, n, com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+            pm.setBlending(com.badlogic.gdx.graphics.Pixmap.Blending.None);
+            float c = (n - 1) / 2f;
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+                float d = (float) Math.sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                float a = smooth(1f - d);
+                pm.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, a));
+            }
+            cardBloom = new Texture(pm);
+            cardBloom.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            pm.dispose();
+        }
+        return cardBloom;
+    }
+
     private void renderCharmCutscene(SpriteBatch batch, ShapeRenderer shapeRenderer, Matrix4 projectionMatrix) {
+        float t = charmCutsceneTimer;
+        float W = Gdx.graphics.getWidth(), H = Gdx.graphics.getHeight();
+        float white = charmCutsceneAlpha;
+        float textOut = 1f - smooth((t - CARD_HOLD_END) / CARD_TEXT_OUT);
+
         Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
         shapeRenderer.setProjectionMatrix(projectionMatrix);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(1f, 1f, 1f, charmCutsceneAlpha);
-        shapeRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        float edge = 0.88f, mid = 1f;
+        float wash = t < CARD_BLOOM_IN + 0.3f ? white * white : white;
+        Color cEdge = new Color(edge, edge, edge * 0.98f, wash);
+        Color cMid = new Color(mid, mid, mid, wash);
+        shapeRenderer.rect(0, 0, W, H / 2f, cEdge, cEdge, cMid, cMid);
+        shapeRenderer.rect(0, H / 2f, W, H / 2f, cMid, cMid, cEdge, cEdge);
         shapeRenderer.end();
-        Gdx.gl.glDisable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
 
         batch.begin();
-        BitmapFont titleFont = FontManager.getTitle();
-        BitmapFont bodyFont = FontManager.getBody();
-
-        GlyphLayout layout = new GlyphLayout(titleFont, cutsceneQuoteText);
-        float textX = (Gdx.graphics.getWidth() - layout.width) / 2f;
-        float textY = (Gdx.graphics.getHeight() + layout.height) / 2f;
-
-        titleFont.setColor(0f, 0f, 0f, charmCutsceneAlpha);
-        titleFont.draw(batch, cutsceneQuoteText, textX, textY);
-        titleFont.setColor(Color.WHITE);
-
-        if (cutsceneSubtitleText != null) {
-            GlyphLayout subLayout = new GlyphLayout(bodyFont, cutsceneSubtitleText);
-            float subX = (Gdx.graphics.getWidth() - subLayout.width) / 2f;
-            float subY = textY - layout.height - 30f;
-
-            bodyFont.setColor(0.15f, 0.15f, 0.15f, charmCutsceneAlpha);
-            bodyFont.draw(batch, cutsceneSubtitleText, subX, subY);
-            bodyFont.setColor(Color.WHITE);
+        if (t < CARD_BLOOM_IN + 0.3f) {
+            float k = smooth(t / (CARD_BLOOM_IN + 0.3f));
+            float size = (float) Math.sqrt(W * W + H * H) * 2.4f * k;
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            batch.setColor(1f, 1f, 1f, 1f - k * k);
+            batch.draw(cardBloom(), W / 2f - size / 2f, H / 2f - size / 2f, size, size);
+            batch.draw(cardBloom(), W / 2f - size / 4f, H / 2f - size / 4f, size / 2f, size / 2f);
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
+            batch.setColor(Color.WHITE);
         }
 
+        if (t < 1.2f) {
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+            float f = t / 1.2f;
+            float fa = (t < 0.06f ? t / 0.06f : 1f) * (1f - f) * (1f - f);
+            float fw = W * (0.4f + 2.2f * com.badlogic.gdx.math.Interpolation.pow3Out.apply(f));
+            float fh = H * (0.16f - 0.12f * f);
+            batch.setColor(1f, 0.97f, 0.9f, fa);
+            batch.draw(cardBloom(), W / 2f - fw / 2f, H / 2f - fh / 2f, fw, fh);
+            batch.setColor(1f, 1f, 1f, fa * 0.8f);
+            batch.draw(cardBloom(), W / 2f - fw * 0.3f, H / 2f - fh * 0.15f, fw * 0.6f, fh * 0.3f);
+            if (t < 0.25f) {
+                batch.setColor(1f, 1f, 1f, 0.9f * (1f - t / 0.25f));
+                float ps = Math.max(W, H) * 2.2f;
+                batch.draw(cardBloom(), W / 2f - ps / 2f, H / 2f - ps / 2f, ps, ps);
+            }
+            batch.setBlendFunction(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
+            batch.setColor(Color.WHITE);
+        }
+
+        BitmapFont titleFont = FontManager.getTitle();
+        BitmapFont bodyFont = FontManager.getBody();
+        String quote = cutsceneQuoteText;
+        float oldScaleX = titleFont.getData().scaleX, oldScaleY = titleFont.getData().scaleY;
+        cardLayout.setText(titleFont, quote);
+        if (cardLayout.width > W * 0.72f) {
+            float f = W * 0.72f / cardLayout.width;
+            titleFont.getData().setScale(oldScaleX * f, oldScaleY * f);
+            cardLayout.setText(titleFont, quote);
+        }
+        float qw = cardLayout.width, qh = cardLayout.height;
+        float textX = (W - qw) / 2f;
+        float textY = (H + qh) / 2f + 20f;
+
+        int n = quote.length();
+        for (int i = 0; i < n; i++) {
+            char ch = quote.charAt(i);
+            if (ch == ' ') continue;
+            float a = smooth((t - CARD_QUOTE_START - i * CARD_LETTER_STEP) / CARD_LETTER_FADE) * textOut;
+            if (a <= 0f) continue;
+            cardLayout.setText(titleFont, quote, 0, i, Color.WHITE, 0, Align.left, false, null);
+            float x = textX + cardLayout.width;
+            float rise = (1f - a) * 10f;
+            titleFont.setColor(0.05f, 0.05f, 0.06f, a);
+            titleFont.draw(batch, String.valueOf(ch), x, textY - rise);
+        }
+        titleFont.setColor(Color.WHITE);
+        titleFont.getData().setScale(oldScaleX, oldScaleY);
+        float quoteDone = CARD_QUOTE_START + n * CARD_LETTER_STEP + CARD_LETTER_FADE;
+
+        float lineY = textY - qh - 34f;
+        if (cutsceneSubtitleText != null) {
+            float a = smooth((t - quoteDone + 0.1f) / 0.7f) * textOut;
+            if (a > 0f) {
+                cardLayout.setText(bodyFont, cutsceneSubtitleText);
+                float subX = (W - cardLayout.width) / 2f;
+                float subY = lineY - 26f;
+                bodyFont.setColor(0.2f, 0.2f, 0.22f, a);
+                bodyFont.draw(batch, cutsceneSubtitleText, subX, subY);
+                bodyFont.setColor(Color.WHITE);
+            }
+        }
         batch.end();
+
+        float grow = smooth((t - CARD_QUOTE_START - 0.4f) / 1.1f) * textOut;
+        if (grow > 0f) {
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            float half = Math.max(qw * 0.45f, 160f) * grow;
+            float cx = W / 2f;
+            Color lc = new Color(0.1f, 0.1f, 0.12f, 0.75f * textOut);
+            Color lf = new Color(0.1f, 0.1f, 0.12f, 0f);
+            shapeRenderer.rect(cx - 14f - half, lineY, half, 1.5f, lf, lc, lc, lf);
+            shapeRenderer.rect(cx + 14f, lineY, half, 1.5f, lc, lf, lf, lc);
+            float d = 5f * grow;
+            shapeRenderer.setColor(lc);
+            shapeRenderer.triangle(cx - d, lineY + 0.75f, cx, lineY + 0.75f + d, cx + d, lineY + 0.75f);
+            shapeRenderer.triangle(cx - d, lineY + 0.75f, cx, lineY + 0.75f - d, cx + d, lineY + 0.75f);
+            shapeRenderer.end();
+        }
+        Gdx.gl.glDisable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
     }
 
     private void renderEndScreen(SpriteBatch batch, ShapeRenderer shapeRenderer, Matrix4 projectionMatrix) {
@@ -331,6 +449,7 @@ public class GameHUD {
     }
 
     public void dispose() {
+        if (cardBloom != null) cardBloom.dispose();
         soulOrb.dispose();
         healthSystem.dispose();
     }

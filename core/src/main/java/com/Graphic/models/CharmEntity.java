@@ -23,6 +23,7 @@ public class CharmEntity {
     private final Vector2 animPos;
     private final Rectangle triggerBox;
     private boolean acquired = false;
+    private float bob;
 
     public CharmEntity(CharmSpawnData data) {
         this.animPos = data.animPos;
@@ -65,9 +66,12 @@ public class CharmEntity {
 
         TextureRegion frame = animation.getKeyFrame(stateTime);
         float drawX = animPos.x - frame.getRegionWidth() / 2f;
-        float drawY = animPos.y - frame.getRegionHeight() / 2f;
+        float drawY = animPos.y - frame.getRegionHeight() / 2f + bob;
         batch.draw(frame, drawX, drawY);
     }
+
+    public void setBob(float bob) { this.bob = bob; }
+    public boolean isAcquired() { return acquired; }
 
     public void dispose() {
         if (atlas != null) atlas.dispose();

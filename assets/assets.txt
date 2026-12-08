@@ -1,8 +1,11 @@
 audio/music/Boss.mp3
 audio/music/Crystal Peak.mp3
+audio/music/Forgotten Crossroads 2.mp3
 audio/music/Forgotten Crossroads.mp3
+audio/music/Galien.mp3
 audio/music/Menu.mp3
 audio/music/Sealed Vessel.mp3
+audio/music/Secret Room.mp3
 audio/sfx/area/Breakable Wall Death.mp3
 audio/sfx/area/Breakable Wall Hit 1.mp3
 audio/sfx/area/Breakable Wall Hit 2.mp3
@@ -13,6 +16,16 @@ audio/sfx/area/Stalactite Break.mp3
 audio/sfx/area/Stalactite Death.mp3
 audio/sfx/area/Stalactite Impact.mp3
 audio/sfx/area/Success.mp3
+audio/sfx/drifting warden/Galien_attack_01.wav
+audio/sfx/drifting warden/Galien_attack_02.wav
+audio/sfx/drifting warden/Galien_attack_03.wav
+audio/sfx/drifting warden/Galien_attack_04.wav
+audio/sfx/drifting warden/Galien_battle_cry.wav
+audio/sfx/drifting warden/Galien_death.wav
+audio/sfx/drifting warden/warden_gather.wav
+audio/sfx/drifting warden/warden_shatter.wav
+audio/sfx/enemies/Cave Hopper Windup.wav
+audio/sfx/enemies/Ceiling Skitterer Windup.wav
 audio/sfx/enemies/Col Flyer Death 01.mp3
 audio/sfx/enemies/Col Flyer Death 02.mp3
 audio/sfx/enemies/Crystal Break 1.mp3
@@ -27,6 +40,18 @@ audio/sfx/enemies/Grave Zombie Death 04.mp3
 audio/sfx/enemies/Mines Pink Laser Loop.mp3
 audio/sfx/enemies/Mines Pink Laser Prepare.mp3
 audio/sfx/enemies/crystal hunter/Crystal Flyer Shoot.mp3
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_attack_01.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_attack_02.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_attack_03.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_attack_04.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_death_01.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_death_02.wav
+audio/sfx/enemies/winged lancer/Ruins_Flying_Sentry_startle_01.wav
+audio/sfx/enemies/winged lancer/ruin_flying_sentry_fly_loop.wav
+audio/sfx/enemies/winged lancer/ruin_flying_sentry_prepare.wav
+audio/sfx/enemies/winged lancer/ruin_sentry_sword_1.wav
+audio/sfx/enemies/winged lancer/ruin_sentry_sword_2.wav
+audio/sfx/enemies/winged lancer/ruin_sentry_sword_3.wav
 audio/sfx/false knight/False Knight Attack New 01.mp3
 audio/sfx/false knight/False Knight Attack New 02.mp3
 audio/sfx/false knight/False Knight Attack New 03.mp3
@@ -88,6 +113,7 @@ audio/sfx/ui/Ui Button Confirm.mp3
 audio/sfx/ui/Ui Change Selection.mp3
 audio/sfx/ui/Ui Option Click.mp3
 audio/sfx/ui/Ui Save.mp3
+audio/sfx/ui/quote_card_hit.wav
 audio/sfx/zote/Bretta Zote Stare.mp3
 audio/sfx/zote/Gg Main Menu Zote Sing.mp3
 audio/sfx/zote/Gg Zote Salubra.mp3
@@ -143,6 +169,15 @@ audio/sfx/zote/Zoteling Yelp 04.mp3
 audio/structure.txt
 effects/effects-0.png
 effects/effects.atlas
+effects/upslash/UpSlashEffect_0.png
+effects/upslash/UpSlashEffect_1.png
+effects/upslash/UpSlashEffect_2.png
+effects/upslash/UpSlashEffect_3.png
+enemies/CaveHopper/atlas.png
+enemies/CeilingSkitterer/Death Air.png
+enemies/CeilingSkitterer/Death Land.png
+enemies/CeilingSkitterer/Turn.png
+enemies/CeilingSkitterer/Walk.png
 enemies/CrystalCrawler/Death_Air.png
 enemies/CrystalCrawler/Death_Land.png
 enemies/CrystalCrawler/Turn.png
@@ -173,6 +208,11 @@ enemies/Mosquito/Death_Land.png
 enemies/Mosquito/Idle.png
 enemies/Mosquito/Turn.png
 enemies/Mosquito/Turn2.png
+enemies/WingedLancer/Charge Antic.png
+enemies/WingedLancer/Charge.png
+enemies/WingedLancer/Death Air.png
+enemies/WingedLancer/Death Land.png
+enemies/WingedLancer/Idle.png
 fonts/Cinzel-VariableFont_wght.ttf
 fonts/Perpetua Regular.otf
 fonts/TrajanPro-Regular.ttf
@@ -189,6 +229,7 @@ maps/CrystalPeak03.tmx
 maps/CrystalPeak04.tmx
 maps/CrystalPeak05.tmx
 maps/CrystalPeak06.tmx
+maps/DreamArena.tmx
 maps/ForgottenCrossroads01.tmx
 maps/ForgottenCrossroads02.tmx
 maps/ForgottenCrossroads03.tmx
@@ -784,6 +825,9 @@ sprites/boss/Run.png
 sprites/boss/Stun Recover.png
 sprites/boss/Turn.png
 sprites/boss/libgdx.png
+sprites/drifting-warden/corpse.png
+sprites/drifting-warden/projectile.png
+sprites/drifting-warden/warden.png
 sprites/dust_dot.png
 sprites/knight-0.png
 sprites/knight-default.png
@@ -866,6 +910,11 @@ sprites/knight/Slash_002.png
 sprites/knight/Slash_003.png
 sprites/knight/Slash_004.png
 sprites/knight/pack.json
+sprites/knight_upslash/UpSlash_0.png
+sprites/knight_upslash/UpSlash_1.png
+sprites/knight_upslash/UpSlash_2.png
+sprites/knight_upslash/UpSlash_3.png
+sprites/knight_upslash/UpSlash_4.png
 sprites/objects/glowing_object.atlas
 sprites/objects/glowing_object.png
 sprites/shockwave/shockwave.atlas
@@ -925,6 +974,7 @@ ui/menu/Void Heart Background.png
 ui/soul/FullSoul.png
 ui/soul/SoulContainer.png
 ui/soul/SoulOrbFull.png
+ui/soul/SoulOrb_Full.png
 ui/soul/Soulorb.atlas
 ui/soul/Soulorb.png
 ui/start game/crossroads.png

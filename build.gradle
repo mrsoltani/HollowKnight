@@ -29,7 +29,7 @@ allprojects {
 
 configure(subprojects) {
   apply plugin: 'java-library'
-  java.sourceCompatibility = 21
+  java.sourceCompatibility = 17
 
   tasks.register('generateAssetList') {
     inputs.dir("${project.rootDir}/assets/")

@@ -103,6 +103,15 @@ public class AchievementManager {
     }
 
 
+    public static void resetAll() {
+        for (Achievement a : achievements.values()) {
+            a.setUnlocked(false);
+            store.setUnlocked(a.getId(), false);
+        }
+        killedEnemyTypes.clear();
+        collectedCharms.clear();
+    }
+
     public static Array<Achievement> getAll() {
         Array<Achievement> list = new Array<>();
         for (AchievementId id : AchievementId.values()) {

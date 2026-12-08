@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="420" height="156" tilewidth="8" tileheight="8" infinite="0" nextlayerid="84" nextobjectid="240">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="420" height="156" tilewidth="8" tileheight="8" infinite="0" nextlayerid="84" nextobjectid="241">
  <tileset firstgid="1" source="textures/forgotten crossroads/SimplePath.tsx"/>
  <tileset firstgid="341" source="textures/forgotten crossroads/FlatPath.tsx"/>
  <tileset firstgid="597" source="textures/forgotten crossroads/CdFloor.tsx"/>
@@ -1021,6 +1021,13 @@
   <object id="234" x="2388" y="1102">
    <properties>
     <property name="type" value="husk hornhead"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="240" x="512" y="153">
+   <properties>
+    <property name="patrolHalfWidth" type="float" value="48"/>
+    <property name="type" value="ceilingskitterer"/>
    </properties>
    <point/>
   </object>

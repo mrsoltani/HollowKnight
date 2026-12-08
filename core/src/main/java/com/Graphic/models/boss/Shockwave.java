@@ -1,28 +1,28 @@
 package com.Graphic.models.boss;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 public class Shockwave {
 
 
-    private static final float SPEED           = 900f;
-    private static final float LIFETIME        = 1.6f;
-    private static final float SCALE           = 3.0f;
-    private static final float HITBOX_WIDTH    = 40f * SCALE;
-    private static final float FRAME_DURATION  = 1f / 14f;
-
+    private static final float SPEED = 900f;
+    private static final float LIFETIME = 1.35f;
+    private static final float FADE_TIME = 0.17f;
+    private static final float WIDTH_SCALE = 2.45f;
+    private static final float HEIGHT_SCALE = 1.05f;
+    private static final float FRAME_DURATION = 1f / 14f;
 
     private static TextureAtlas atlas;
     private static Animation<TextureRegion> animation;
-    private static float frameWidth  = 0f;
-    private static float frameHeight = 0f;
 
     private static void ensureLoaded() {
         if (atlas != null) return;
@@ -34,10 +34,6 @@ public class Shockwave {
         animation = new Animation<>(FRAME_DURATION, frames);
         animation.setPlayMode(Animation.PlayMode.NORMAL);
 
-        if (frames.length > 0) {
-            frameWidth  = frames[0].getRegionWidth();
-            frameHeight = frames[0].getRegionHeight();
-        }
     }
 
     public static void disposeShared() {
@@ -49,48 +45,43 @@ public class Shockwave {
     }
 
 
-    private float x, y;
-    private float stateTime = 0f;
+    private float crestX;
+    private final float groundY;
+    private float stateTime;
     private final boolean movingRight;
     private boolean alive = true;
-
     private final Rectangle hitbox = new Rectangle();
 
-    public Shockwave(float spawnCenterX, float groundY, boolean movingRight) {
+    public Shockwave(float impactX, float groundY, boolean movingRight) {
         ensureLoaded();
         this.movingRight = movingRight;
-
-        this.x = spawnCenterX - (frameWidth * SCALE) / 2f;
-        this.y = groundY;
+        crestX = impactX;
+        this.groundY = groundY;
+        updateHitbox();
     }
 
     public void update(float delta, Rectangle roomBounds) {
         if (!alive) return;
-
         stateTime += delta;
-        x += (movingRight ? SPEED : -SPEED) * delta;
-
-        updateHitbox();
-
-        if (stateTime > LIFETIME) {
+        crestX += (movingRight ? SPEED : -SPEED) * delta;
+        if (stateTime >= LIFETIME || (roomBounds != null
+            && (crestX < roomBounds.x || crestX > roomBounds.x + roomBounds.width))) {
             alive = false;
             return;
         }
-        if (roomBounds != null) {
+        updateHitbox();
+    }
 
-            if (x + (frameWidth * SCALE) < roomBounds.x || x > roomBounds.x + roomBounds.width) {
-                alive = false;
-            }
-        }
+    private float growth() {
+        return MathUtils.lerp(0.25f, 1f, MathUtils.clamp(stateTime / 0.19f, 0f, 1f));
     }
 
     private void updateHitbox() {
-        float scaledWidth = frameWidth * SCALE;
-        float scaledHeight = frameHeight * SCALE;
-
-
-        float hbX = movingRight ? (x + scaledWidth - HITBOX_WIDTH) : x;
-        hitbox.set(hbX, y, HITBOX_WIDTH, scaledHeight);
+        TextureRegion frame = animation.getKeyFrame(stateTime);
+        float scale = growth();
+        float width = frame.getRegionWidth() * WIDTH_SCALE * scale * 0.21f;
+        float height = frame.getRegionHeight() * HEIGHT_SCALE * scale * 0.58f;
+        hitbox.set(movingRight ? crestX - width : crestX, groundY, width, height);
     }
 
     public boolean isAlive() { return alive; }
@@ -98,18 +89,15 @@ public class Shockwave {
     public Rectangle getHitbox() { return hitbox; }
 
     public void render(SpriteBatch batch) {
-        TextureRegion frame = animation.getKeyFrame(stateTime, false);
-        if (frame == null) return;
-
-        float scaledWidth = frameWidth * SCALE;
-        float scaledHeight = frameHeight * SCALE;
-
-        if (movingRight) {
-            batch.draw(frame, x, y, scaledWidth, scaledHeight);
-        } else {
-
-            batch.draw(frame, x + scaledWidth, y, -scaledWidth, scaledHeight);
-        }
+        TextureRegion frame = animation.getKeyFrame(stateTime);
+        float scale = growth();
+        float width = frame.getRegionWidth() * WIDTH_SCALE * scale;
+        float height = frame.getRegionHeight() * HEIGHT_SCALE * scale;
+        float opacity = MathUtils.clamp((LIFETIME - stateTime) / FADE_TIME, 0f, 1f);
+        batch.setColor(1f, 1f, 1f, opacity);
+        if (movingRight) batch.draw(frame, crestX - width, groundY, width, height);
+        else batch.draw(frame, crestX + width, groundY, -width, height);
+        batch.setColor(Color.WHITE);
     }
 
     public void drawDebug(ShapeRenderer sr) {

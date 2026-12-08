@@ -11,7 +11,7 @@ import java.util.List;
 
 public class CharmManager {
 
-    private static final int MAX_NOTCHES = 3;
+    private static final int BASE_NOTCHES = 3;
     private static final int MAX_EQUIPPED_SLOTS = 3;
 
     private static final List<Charm> charms = new ArrayList<>();
@@ -77,7 +77,7 @@ public class CharmManager {
         Charm charm = find(id);
         if (charm == null || !charm.unlocked || charm.equipped) return false;
 
-        if (getUsedNotches() + charm.notchCost > MAX_NOTCHES) return false;
+        if (getUsedNotches() + charm.notchCost > getMaxNotches()) return false;
 
         charm.equipped = true;
         charm.effect.onEquip();
@@ -131,6 +131,8 @@ public class CharmManager {
         equipFromSaveIfPresent(save.equippedCharm1);
         equipFromSaveIfPresent(save.equippedCharm2);
         equipFromSaveIfPresent(save.equippedCharm3);
+        equipFromSaveIfPresent(save.equippedCharm4);
+        equipFromSaveIfPresent(save.equippedCharm5);
 
         recomputeStats();
     }
@@ -140,7 +142,7 @@ public class CharmManager {
 
         Charm charm = find(id);
         if (charm == null || !charm.unlocked || charm.equipped) return;
-        if (getUsedNotches() + charm.notchCost > MAX_NOTCHES) return;
+        if (getUsedNotches() + charm.notchCost > getMaxNotches()) return;
 
         charm.equipped = true;
         charm.effect.onEquip();
@@ -158,6 +160,8 @@ public class CharmManager {
         save.equippedCharm1 = equipped.size() > 0 ? equipped.get(0).id : CharmId.NONE;
         save.equippedCharm2 = equipped.size() > 1 ? equipped.get(1).id : CharmId.NONE;
         save.equippedCharm3 = equipped.size() > 2 ? equipped.get(2).id : CharmId.NONE;
+        save.equippedCharm4 = equipped.size() > 3 ? equipped.get(3).id : CharmId.NONE;
+        save.equippedCharm5 = equipped.size() > 4 ? equipped.get(4).id : CharmId.NONE;
     }
 
 
@@ -176,7 +180,11 @@ public class CharmManager {
 
     public static PlayerStats getStats()    { return stats; }
     public static List<Charm> getAll()      { return charms; }
-    public static int getMaxNotches()       { return MAX_NOTCHES; }
+    public static int getMaxNotches() {
+        GameSaveData s = SaveManager.currentSave;
+        if (s == null) return BASE_NOTCHES;
+        return BASE_NOTCHES + (s.wardenNotch ? 1 : 0) + (s.crownNotch ? 1 : 0);
+    }
 
     public static int getUsedNotches() {
         return charms.stream()
@@ -196,6 +204,10 @@ public class CharmManager {
         }
         return null;
     }
+
+    private static boolean powerCheat = false;
+    public static boolean togglePowerCheat() { powerCheat = !powerCheat; return powerCheat; }
+    public static float damageMultiplier() { return powerCheat ? 15f : 1f; }
 
     public static void toggleOneHitMode(){
         if(stats.nailDamage<1000){

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="420" height="206" tilewidth="8" tileheight="8" infinite="0" nextlayerid="73" nextobjectid="373">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="420" height="206" tilewidth="8" tileheight="8" infinite="0" nextlayerid="73" nextobjectid="375">
  <tileset firstgid="1" source="textures/forgotten crossroads/SimplePath.tsx"/>
  <tileset firstgid="341" source="textures/forgotten crossroads/FlatPath.tsx"/>
  <tileset firstgid="597" source="textures/forgotten crossroads/CdFloor.tsx"/>
@@ -1452,7 +1452,20 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="68" name="enemies"/>
+ <objectgroup id="68" name="enemies">
+  <object id="373" x="1050" y="1582.84">
+   <properties>
+    <property name="type" value="cavehopper"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="374" x="2200" y="1582.84">
+   <properties>
+    <property name="type" value="cavehopper"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
  <objectgroup id="70" name="camera" visible="0">
   <object id="363" x="12.1212" y="-3.0303" width="2439.39" height="1636.36"/>
  </objectgroup>

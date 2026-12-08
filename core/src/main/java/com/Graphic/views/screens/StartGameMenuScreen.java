@@ -20,9 +20,16 @@ public class StartGameMenuScreen extends BaseMenuScreen {
 
     private static final float HIGHER_TITLE_OFFSET   = 150f;
     private static final float NUMBER_COLUMN_PADDING = -90f;
-    private static final float SLOT_SPACING          = 210f;
-    private static final float STARTING_Y            = V_HEIGHT - 340f;
-    private static final float BACK_BUTTON_Y         = 80f;
+    private static final float SLOT_SPACING          = 200f;
+    private static final float STARTING_Y            = V_HEIGHT - 320f;
+    private static final float CLEAR_BUTTON_Y        = 135f;
+    private static final float BACK_BUTTON_Y         = 60f;
+    private static final int   CLEAR_INDEX           = 4;
+    private static final int   BACK_INDEX            = 5;
+    private static final float CONFIRM_WINDOW        = 3.5f;
+
+    private float confirmTimer;
+    private float clearedTimer;
 
 
     private Texture texCrossroads;
@@ -57,24 +64,27 @@ public class StartGameMenuScreen extends BaseMenuScreen {
 
     @Override
     protected int getItemCount() {
-        return 5;
+        return 6;
     }
 
     @Override
     protected float getItemY(int index) {
-        if (index == 4) return BACK_BUTTON_Y;
+        if (index == BACK_INDEX) return BACK_BUTTON_Y;
+        if (index == CLEAR_INDEX) return CLEAR_BUTTON_Y;
         return STARTING_Y - (index * SLOT_SPACING);
     }
 
     @Override
     protected float getRowStartX(int index) {
-        if (index == 4) return centeredStartX(LocalizationManager.get("menu.back"), FontManager.getMenu());
+        if (index == BACK_INDEX) return centeredStartX(LocalizationManager.get("menu.back"), FontManager.getMenu());
+        if (index == CLEAR_INDEX) return centeredStartX(clearLabel(), FontManager.getMenu());
         return (viewport.getWorldWidth() - slotDrawWidth) / 2f;
     }
 
     @Override
     protected float getRowEndX(int index) {
-        if (index == 4) return centeredEndX(LocalizationManager.get("menu.back"), FontManager.getMenu());
+        if (index == BACK_INDEX) return centeredEndX(LocalizationManager.get("menu.back"), FontManager.getMenu());
+        if (index == CLEAR_INDEX) return centeredEndX(clearLabel(), FontManager.getMenu());
         return (viewport.getWorldWidth() + slotDrawWidth) / 2f;
     }
 
@@ -146,16 +156,40 @@ public class StartGameMenuScreen extends BaseMenuScreen {
         }
 
 
-        int backIndex = 4;
-        menuFont.setColor(backIndex == selectedIndex ? Color.WHITE : new Color(0.35f, 0.35f, 0.4f, 0.75f));
-        drawCentered(LocalizationManager.get("menu.back"), getItemY(backIndex), menuFont);
+        float dt = Gdx.graphics.getDeltaTime();
+        if (selectedIndex != CLEAR_INDEX) confirmTimer = 0f;
+        confirmTimer = Math.max(0f, confirmTimer - dt);
+        clearedTimer = Math.max(0f, clearedTimer - dt);
+        boolean sel = selectedIndex == CLEAR_INDEX;
+        if (confirmTimer > 0f) {
+            float pulse = 0.75f + 0.25f * (float) Math.sin(confirmTimer * 9f);
+            menuFont.setColor(1f, 0.32f * pulse, 0.3f * pulse, 1f);
+        } else if (clearedTimer > 0f) {
+            menuFont.setColor(0.75f, 0.9f, 1f, 1f);
+        } else {
+            menuFont.setColor(sel ? new Color(1f, 0.55f, 0.5f, 1f) : new Color(0.55f, 0.3f, 0.3f, 0.75f));
+        }
+        drawCentered(clearLabel(), getItemY(CLEAR_INDEX), menuFont);
+
+        menuFont.setColor(BACK_INDEX == selectedIndex ? Color.WHITE : new Color(0.35f, 0.35f, 0.4f, 0.75f));
+        drawCentered(LocalizationManager.get("menu.back"), getItemY(BACK_INDEX), menuFont);
         menuFont.setColor(Color.WHITE);
     }
 
     @Override
     protected void selectCurrent() {
-        if (selectedIndex == 4) {
+        if (selectedIndex == BACK_INDEX) {
             goBack();
+        } else if (selectedIndex == CLEAR_INDEX) {
+            if (confirmTimer > 0f) {
+                confirmTimer = 0f;
+                SaveManager.clearAllSaves();
+                com.Graphic.managers.AchievementManager.resetAll();
+                for (int i = 0; i < 4; i++) saveSlots[i] = SaveManager.loadSlot(i + 1);
+                clearedTimer = 2.5f;
+            } else {
+                confirmTimer = CONFIRM_WINDOW;
+            }
         } else {
 
             SaveManager.currentSave = saveSlots[selectedIndex];
@@ -165,6 +199,16 @@ public class StartGameMenuScreen extends BaseMenuScreen {
             }
             StartGameController.startGame();
         }
+    }
+
+    private String clearLabel() {
+        if (confirmTimer > 0f) return tr("menu.clear_memory.confirm", "Press again to erase everything");
+        if (clearedTimer > 0f) return tr("menu.clear_memory.done", "Memory cleared");
+        return tr("menu.clear_memory", "Clear memory");
+    }
+
+    private static String tr(String key, String fallback) {
+        try { return LocalizationManager.get(key); } catch (Exception e) { return fallback; }
     }
 
     @Override

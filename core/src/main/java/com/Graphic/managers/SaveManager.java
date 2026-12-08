@@ -2,8 +2,8 @@ package com.Graphic.managers;
 
 import com.Graphic.models.GameSaveData;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 
-import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -17,13 +17,32 @@ public class SaveManager {
 
     public static GameSaveData currentSave;
 
-    public static void init() {
+    private static final String SAVE_DIR = ".ap-graphic-project/saves";
+    private static final String SAVE_FILE = SAVE_DIR + "/savedata.db";
+    private static final String BUNDLED_SAVE = "saves/savedata.db";
 
-        File saveDir = Gdx.files.local("saves").file();
-        if (!saveDir.exists()) saveDir.mkdirs();
-        System.out.println("Absolute Save Path: " + Gdx.files.local("saves/savedata.db").file().getAbsolutePath());
-        dbUrl = "jdbc:sqlite:" + Gdx.files.local("saves/savedata.db").file().getAbsolutePath();
+    public static void init() {
+        FileHandle dbFile = getDatabaseFile();
+        dbFile.parent().mkdirs();
+        if (!dbFile.exists()) seedFromBundledSave(dbFile);
+
+        dbUrl = "jdbc:sqlite:" + dbFile.file().getAbsolutePath();
+        Gdx.app.log("SaveManager", "Save file: " + dbFile.file().getAbsolutePath());
         createTableIfNotExists();
+    }
+
+    private static FileHandle getDatabaseFile() {
+        return Gdx.files.external(SAVE_FILE);
+    }
+
+    private static void seedFromBundledSave(FileHandle target) {
+        FileHandle bundled = Gdx.files.internal(BUNDLED_SAVE);
+        if (!bundled.exists()) return;
+        try {
+            bundled.copyTo(target);
+        } catch (Exception e) {
+            Gdx.app.error("SaveManager", "Could not copy the default save file.", e);
+        }
     }
 
     private static void createTableIfNotExists() {
@@ -54,6 +73,10 @@ public class SaveManager {
         migrateAddColumnIfMissing("equipped_charm_3","INTEGER");
         migrateAddColumnIfMissing("charm_acquired_1","INTEGER");
         migrateAddColumnIfMissing("charm_acquired_2","INTEGER");
+        migrateAddColumnIfMissing("equipped_charm_4","TEXT");
+        migrateAddColumnIfMissing("equipped_charm_5","TEXT");
+        migrateAddColumnIfMissing("warden_notch","INTEGER");
+        migrateAddColumnIfMissing("crown_notch","INTEGER");
     }
 
 
@@ -76,7 +99,7 @@ public class SaveManager {
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
-                return new GameSaveData(
+                GameSaveData data = new GameSaveData(
                     rs.getInt("slot_id"),
                     rs.getFloat("time_played"),
                     rs.getInt("enemies_killed"),
@@ -90,6 +113,11 @@ public class SaveManager {
                     rs.getString("equipped_charm_2"),
                     rs.getString("equipped_charm_3")
                 );
+                data.equippedCharm4 = GameSaveData.parseCharmId(rs.getString("equipped_charm_4"));
+                data.equippedCharm5 = GameSaveData.parseCharmId(rs.getString("equipped_charm_5"));
+                data.wardenNotch = rs.getInt("warden_notch") == 1;
+                data.crownNotch  = rs.getInt("crown_notch") == 1;
+                return data;
             }
         } catch (Exception e) {
             Gdx.app.error("SaveManager", "Error loading save slot " + slotId, e);
@@ -102,8 +130,8 @@ public class SaveManager {
         if (currentSave == null) return;
 
         String sql = "INSERT INTO saves (slot_id, time_played, enemies_killed, deaths, charm_acquired_1, charm_acquired_2, wall_broken, game_beaten, last_area, " +
-            "equipped_charm_1, equipped_charm_2, equipped_charm_3) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "equipped_charm_1, equipped_charm_2, equipped_charm_3, equipped_charm_4, equipped_charm_5, warden_notch, crown_notch) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
             "ON CONFLICT(slot_id) DO UPDATE SET " +
             "time_played=excluded.time_played, " +
             "enemies_killed=excluded.enemies_killed, " +
@@ -115,7 +143,11 @@ public class SaveManager {
             "last_area=excluded.last_area, " +
             "equipped_charm_1=excluded.equipped_charm_1, " +
             "equipped_charm_2=excluded.equipped_charm_2, " +
-            "equipped_charm_3=excluded.equipped_charm_3;";
+            "equipped_charm_3=excluded.equipped_charm_3, " +
+            "equipped_charm_4=excluded.equipped_charm_4, " +
+            "equipped_charm_5=excluded.equipped_charm_5, " +
+            "warden_notch=excluded.warden_notch, " +
+            "crown_notch=excluded.crown_notch;";
 
         try (Connection conn = DriverManager.getConnection(dbUrl);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -132,6 +164,10 @@ public class SaveManager {
             pstmt.setString(10, currentSave.equippedCharm1.name());
             pstmt.setString(11, currentSave.equippedCharm2.name());
             pstmt.setString(12, currentSave.equippedCharm3.name());
+            pstmt.setString(13, currentSave.equippedCharm4.name());
+            pstmt.setString(14, currentSave.equippedCharm5.name());
+            pstmt.setInt(15, currentSave.wardenNotch ? 1 : 0);
+            pstmt.setInt(16, currentSave.crownNotch ? 1 : 0);
 
             pstmt.executeUpdate();
             Gdx.app.log("SaveManager", "Game saved successfully to slot " + currentSave.slotId);
@@ -141,9 +177,20 @@ public class SaveManager {
     }
 
 
+    public static void clearAllSaves() {
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("DELETE FROM saves;");
+            Gdx.app.log("SaveManager", "All save slots cleared.");
+        } catch (Exception e) {
+            Gdx.app.error("SaveManager", "Failed to clear the save slots.", e);
+        }
+        currentSave = null;
+    }
+
     public static void deleteAndResetDatabase() {
         try {
-            com.badlogic.gdx.files.FileHandle dbFile = Gdx.files.local("saves/savedata.db");
+            FileHandle dbFile = getDatabaseFile();
             if (dbFile.exists()) {
                 dbFile.delete();
                 Gdx.app.log("SaveManager", "Database deleted successfully.");

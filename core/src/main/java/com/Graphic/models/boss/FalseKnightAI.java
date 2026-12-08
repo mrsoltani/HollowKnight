@@ -110,13 +110,13 @@ public class FalseKnightAI {
         }
 
 
-        pool.remove(lastMove);
+        pool.removeIf(move -> move == lastMove);
 
 
 
 
         java.util.List<BossMove> strictPool = new java.util.ArrayList<>(pool);
-        strictPool.remove(prevLastMove);
+        strictPool.removeIf(move -> move == prevLastMove);
         if (!strictPool.isEmpty()) pool = strictPool;
 
         if (pool.isEmpty()) {

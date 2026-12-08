@@ -214,6 +214,15 @@ public class TiledMapHelper {
     }
 
 
+    public Array<RectangleMapObject> getBreakablePropSpawns() {
+        Array<RectangleMapObject> result = new Array<>();
+        MapLayer layer = tiledMap.getLayers().get("breakableProps");
+        if (layer != null) {
+            result.addAll(layer.getObjects().getByType(RectangleMapObject.class));
+        }
+        return result;
+    }
+
     public Array<EnemySpawnData> getEnemySpawns() {
         Array<EnemySpawnData> result = new Array<>();
         MapLayer layer = tiledMap.getLayers().get("enemies");
@@ -244,7 +253,8 @@ public class TiledMapHelper {
                 x = px; y = py;
             }
 
-            result.add(new EnemySpawnData(type, x, y));
+            float patrolHalfWidth = obj.getProperties().get("patrolHalfWidth", 0f, Float.class);
+            result.add(new EnemySpawnData(type, x, y, patrolHalfWidth));
         }
         return result;
     }
@@ -262,7 +272,15 @@ public class TiledMapHelper {
     }
 
     public Rectangle getBossTrigger() {
-        MapLayer layer = tiledMap.getLayers().get("boss");
+        return firstRectangle("boss");
+    }
+
+    public Rectangle getBossRoom() {
+        return firstRectangle("bossRoom");
+    }
+
+    private Rectangle firstRectangle(String layerName) {
+        MapLayer layer = tiledMap.getLayers().get(layerName);
         if (layer == null) return null;
 
         for (MapObject obj : layer.getObjects()) {
@@ -276,10 +294,15 @@ public class TiledMapHelper {
     public static class EnemySpawnData {
         public final String type;
         public final float x, y;
+        public final float patrolHalfWidth;
         public EnemySpawnData(String type, float x, float y) {
+            this(type, x, y, 0f);
+        }
+        public EnemySpawnData(String type, float x, float y, float patrolHalfWidth) {
             this.type = type;
             this.x = x;
             this.y = y;
+            this.patrolHalfWidth = patrolHalfWidth;
         }
     }
 
@@ -326,17 +349,12 @@ public class TiledMapHelper {
 
         MapLayer logicalLayer = tiledMap.getLayers().get("puzzle");
         if (logicalLayer == null) {
-            Gdx.app.error("TiledMapHelper", "getPlatformGroups: no 'puzzle' layer found");
             return groups;
         }
 
-        int objectCount = logicalLayer.getObjects().getCount();
-        Gdx.app.error("TiledMapHelper", "getPlatformGroups: 'puzzle' layer has " + objectCount + " objects total");
 
         for (MapObject obj : logicalLayer.getObjects()) {
             String name = obj.getName();
-            Gdx.app.error("TiledMapHelper", "getPlatformGroups: found object name='" + name
-                + "' class=" + obj.getClass().getSimpleName());
 
             if (name == null || !name.startsWith("platform_")) continue;
 
@@ -354,8 +372,6 @@ public class TiledMapHelper {
                 continue;
             }
 
-            Gdx.app.error("TiledMapHelper", "getPlatformGroups: registered platform group='" + groupId
-                + "' at (" + xy[0] + ", " + xy[1] + ")");
 
             PlatformSpawnData data = new PlatformSpawnData(groupId, xy[0], xy[1]);
 
@@ -367,10 +383,6 @@ public class TiledMapHelper {
             list.add(data);
         }
 
-        Gdx.app.error("TiledMapHelper", "getPlatformGroups: final group count=" + groups.size);
-        for (ObjectMap.Entry<String, Array<PlatformSpawnData>> e : groups) {
-            Gdx.app.error("TiledMapHelper", "  group '" + e.key + "' -> " + e.value.size + " platform(s)");
-        }
 
         return groups;
     }
@@ -380,7 +392,6 @@ public class TiledMapHelper {
 
         MapLayer logicalLayer = tiledMap.getLayers().get("puzzle");
         if (logicalLayer == null) {
-            Gdx.app.error("TiledMapHelper", "getPressurePlateGroups: no 'puzzle' layer found");
             return plates;
         }
 
@@ -405,12 +416,9 @@ public class TiledMapHelper {
                 Gdx.app.error("TiledMapHelper", "Duplicate pressure plate for group: " + groupId);
                 continue;
             }
-            Gdx.app.error("TiledMapHelper", "getPressurePlateGroups: registered plate group='" + groupId
-                + "' at (" + xy[0] + ", " + xy[1] + ")");
             plates.put(groupId, new PressurePlateSpawnData(groupId, xy[0], xy[1]));
         }
 
-        Gdx.app.error("TiledMapHelper", "getPressurePlateGroups: final plate count=" + plates.size);
         return plates;
     }
 

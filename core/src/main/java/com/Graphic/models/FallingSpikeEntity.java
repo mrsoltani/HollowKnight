@@ -22,6 +22,9 @@ public class FallingSpikeEntity {
 
     private State state    = State.IDLE;
     private float velocity = 0f;
+    private float fallTime = 0f;
+    private boolean triggeredPending, landedPending;
+    private float impactSpeed;
 
     public FallingSpikeEntity(FallingSpikeData data, Texture texture) {
         this.texture     = texture;
@@ -48,12 +51,15 @@ public class FallingSpikeEntity {
                 if (playerBounds.overlaps(triggerZone)) {
                     state    = State.FALLING;
                     velocity = 0f;
+                    fallTime = 0f;
+                    triggeredPending = true;
 
                     AudioManager.playSFX("stalactite_break");
                 }
                 break;
 
             case FALLING:
+                fallTime += delta;
                 velocity = Math.min(velocity + FALL_ACCELERATION * delta, MAX_FALL_SPEED);
                 bounds.y -= velocity * delta;
 
@@ -64,8 +70,10 @@ public class FallingSpikeEntity {
 
 
                     bounds.y = b.bounds.y + b.bounds.height;
+                    impactSpeed = velocity;
                     velocity = 0f;
                     state    = State.LANDED;
+                    landedPending = true;
 
 
                     AudioManager.playSFX("stalactite_death");
@@ -89,13 +97,20 @@ public class FallingSpikeEntity {
 
 
     public void render(SpriteBatch batch) {
-        if (state == State.IDLE) {
-
-            batch.draw(texture, bounds.x, bounds.y, bounds.width, bounds.height);
-        } else {
-            batch.draw(texture, bounds.x, bounds.y, bounds.width, bounds.height);
+        if (state == State.FALLING) {
+            float k = Math.min(1f, velocity / MAX_FALL_SPEED);
+            for (int i = 2; i >= 1; i--) {
+                batch.setColor(1f, 1f, 1f, (i == 1 ? 0.30f : 0.14f) * k);
+                batch.draw(texture, bounds.x, bounds.y + i * velocity * 0.018f, bounds.width, bounds.height);
+            }
+            batch.setColor(1f, 1f, 1f, 1f);
         }
+        batch.draw(texture, bounds.x, bounds.y, bounds.width, bounds.height);
     }
+
+    public boolean consumeTriggered() { boolean b = triggeredPending; triggeredPending = false; return b; }
+    public boolean consumeLanded() { boolean b = landedPending; landedPending = false; return b; }
+    public float getImpactSpeed() { return impactSpeed; }
 
 
 
@@ -114,4 +129,3 @@ public class FallingSpikeEntity {
         return playerCenter < spikeCenter ? -DAMAGE_IMPULSE_X : DAMAGE_IMPULSE_X;
     }
 }
-

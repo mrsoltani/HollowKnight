@@ -10,6 +10,7 @@ public enum PlayerState {
     ATTACK,
     ATTACK_ALT,
     DOWN_SLASH,
+    UP_SLASH,
     IDLE_HURT,
     DEAD,
     DASH,

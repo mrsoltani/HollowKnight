@@ -62,6 +62,9 @@ public class AmbientParticle {
         );
     }
 
+    public float getX() { return x; }
+    public float getY() { return y; }
+
     public boolean isDead() {
         return currentLifetime >= maxLifetime;
     }

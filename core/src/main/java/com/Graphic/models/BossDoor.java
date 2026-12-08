@@ -1,6 +1,5 @@
 package com.Graphic.models;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
@@ -33,7 +32,6 @@ public class BossDoor {
 
     public void trigger() {
         if (!closed && !dropping) {
-            Gdx.app.log("BossDoor", "open=" + openPos + " closed=" + closedPos + " currentY=" + currentY);
             dropping = true;
         }
 

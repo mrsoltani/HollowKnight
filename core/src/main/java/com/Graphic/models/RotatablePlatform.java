@@ -54,14 +54,14 @@ public class RotatablePlatform {
 
     public void update(float delta) {
         if (rotating) {
-            float diff = shortestAngleDiff(displayAngle, goalAngle);
+            float diff = goalAngle - displayAngle;
             float step = ROTATE_SPEED_DEG_PER_SEC * delta;
             if (Math.abs(diff) <= step) {
                 displayAngle = normalizeDeg(goalAngle);
                 goalAngle = displayAngle;
                 rotating = false;
             } else {
-                displayAngle = normalizeDeg(displayAngle + Math.signum(diff) * step);
+                displayAngle += Math.signum(diff) * step;
             }
         }
         updateSlabPositions();
@@ -70,7 +70,9 @@ public class RotatablePlatform {
 
     public void hit(boolean fromRight) {
         currentDir = fromRight ? currentDir.ccw() : currentDir.cw();
-        setGoalAngle(currentDir.angleDeg);
+        if (!rotating) goalAngle = displayAngle;
+        goalAngle += fromRight ? 90f : -90f;
+        rotating = true;
     }
 
     public void rotateTo(PlatformDirection dir) {
@@ -89,7 +91,7 @@ public class RotatablePlatform {
 
     private void setGoalAngle(float target) {
         float diff = shortestAngleDiff(displayAngle, target);
-        goalAngle = normalizeDeg(displayAngle + diff);
+        goalAngle = displayAngle + diff;
         rotating = true;
     }
 
@@ -121,6 +123,9 @@ public class RotatablePlatform {
     }
 
     public String getGroupId() { return groupId; }
+    public float getDisplayAngle() { return displayAngle; }
+    public float getCenterX() { return centerX; }
+    public float getCenterY() { return centerY; }
     public Rectangle getBounds() { return bounds; }
     public PlatformDirection getCurrentDirection() { return currentDir; }
     public boolean isRotating() { return rotating; }
